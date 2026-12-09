@@ -1,0 +1,10 @@
+{
+  "name": "FieldCheck",
+  "short_name": "FieldCheck",
+  "description": "Offline checklists for field crews, with photos and a manager summary.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f5f2",
+  "theme_color": "#1d6b5a",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
