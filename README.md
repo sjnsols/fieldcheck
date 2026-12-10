@@ -5,14 +5,25 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 [Français plus bas](#fieldcheck-fr)
 
 - **Works offline.** Install it to the home screen. Everything is stored on the device.
-- **Photos where they matter.** Mark an item with `*` and it can't be ticked without a photo. Photos are resized so months of checklists fit on a phone.
+- **Photos where they matter.** Mark an item with `*` and it can't be submitted as done without a photo. Photos are resized so months of checklists fit on a phone.
 - **Manager view.** Filter by site and date, see completion rates, export CSV, and back up or move data with a JSON file.
 - **Bilingual.** English and French.
 - **No server, no account, no tracking.** Nothing is sent anywhere.
 
 ## Use it
 
-Open `index.html` from any static host (GitHub Pages, Cloudflare Pages, Netlify). The service worker needs `https://` or `localhost`. In **Setup**, list your sites and write your checklists: a name on the first line, one item per line, a blank line between checklists.
+Publish the `public/` folder on any static host (GitHub Pages, Cloudflare Pages, Netlify). The service worker needs `https://` or `localhost`. In **Setup**, list your sites and write your checklists: a name on the first line, one item per line, a blank line between checklists.
+
+## Develop
+
+No build step and no runtime dependencies. On Linux, macOS or Windows with Node.js 26+ and Python 3:
+
+```sh
+npm ci && npx playwright install chromium
+npm run check
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## Limits, by design
 
@@ -27,6 +38,7 @@ MIT license. Contributions welcome.
 ---
 
 <a id="fieldcheck-fr"></a>
+
 ## FieldCheck (FR)
 
 Des listes de contrôle hors ligne pour les équipes terrain : entretien, gestion d'immeubles, propriétés et maintenance. Les équipes cochent les éléments et prennent des photos sur leur téléphone, même sans réseau. Les gestionnaires voient ce qui a été fait, où et par qui, et l'exportent en CSV.

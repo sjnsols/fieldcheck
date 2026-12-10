@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FieldCheck</title>
 <meta name="description" content="Offline checklists for field crews, with photos and a manager summary. Free and open source.">
@@ -13,40 +14,39 @@
 <body>
 <header class="bar">
   <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>FieldCheck</div>
-  <nav class="tabs" role="tablist">
-    <button role="tab" data-view="crew" aria-selected="true" data-i18n="tabCrew">Crew</button>
-    <button role="tab" data-view="manager" aria-selected="false" data-i18n="tabManager">Manager</button>
-    <button role="tab" data-view="setup" aria-selected="false" data-i18n="tabSetup">Setup</button>
+  <nav class="tabs" role="tablist" aria-label="FieldCheck">
+    <button type="button" role="tab" id="tab-crew" aria-controls="crew" data-view="crew" aria-selected="true" data-i18n="tabCrew">Crew</button>
+    <button type="button" role="tab" id="tab-manager" aria-controls="manager" data-view="manager" aria-selected="false" tabindex="-1" data-i18n="tabManager">Manager</button>
+    <button type="button" role="tab" id="tab-setup" aria-controls="setup" data-view="setup" aria-selected="false" tabindex="-1" data-i18n="tabSetup">Setup</button>
   </nav>
   <button id="lang" class="ghost" type="button">FR</button>
 </header>
+<p id="status" class="status" role="status" aria-live="polite" hidden></p>
 <p id="offline" class="offline" hidden data-i18n="offline">Offline: everything is saved on this device.</p>
 
 <main>
-  <!-- Crew: fill a checklist -->
-  <section id="crew" class="view">
+  <section id="crew" class="view" role="tabpanel" aria-labelledby="tab-crew">
     <form id="start" class="card">
       <h1 data-i18n="crewTitle">Start a checklist</h1>
       <label><span data-i18n="site">Site</span><select id="site" required></select></label>
       <label><span data-i18n="checklist">Checklist</span><select id="tpl" required></select></label>
-      <label><span data-i18n="crewName">Your name</span><input id="who" autocomplete="name" required></label>
-      <button class="primary" data-i18n="begin">Begin</button>
+      <label><span data-i18n="crewName">Your name</span><input id="who" type="text" autocomplete="name" required></label>
+      <button type="submit" class="primary" data-i18n="begin">Begin</button>
     </form>
     <form id="run" class="card" hidden>
-      <h1 id="runTitle"></h1>
+      <h1 id="runTitle" tabindex="-1">Checklist</h1>
       <p class="muted" id="runMeta"></p>
       <ol id="items" class="items"></ol>
       <label><span data-i18n="notes">Notes</span><textarea id="notes" rows="3"></textarea></label>
       <div class="row">
         <button type="button" class="ghost" id="cancel" data-i18n="cancel">Cancel</button>
-        <button class="primary" data-i18n="submit">Submit</button>
+        <button type="submit" class="primary" data-i18n="submit">Submit</button>
       </div>
     </form>
     <p id="done" class="card ok" hidden data-i18n="saved">Saved. You can close the app; it works offline.</p>
   </section>
 
-  <!-- Manager: review -->
-  <section id="manager" class="view" hidden>
+  <section id="manager" class="view" role="tabpanel" aria-labelledby="tab-manager" hidden>
     <div class="card">
       <h1 data-i18n="mgrTitle">Completed checklists</h1>
       <div class="filters">
@@ -58,14 +58,13 @@
       <div class="row">
         <button type="button" class="ghost" id="csv" data-i18n="exportCsv">Export CSV</button>
         <button type="button" class="ghost" id="json" data-i18n="exportJson">Export backup</button>
-        <label class="ghost file"><span data-i18n="importJson">Import backup</span><input type="file" id="importFile" accept="application/json" hidden></label>
+        <label class="ghost file"><span data-i18n="importJson">Import backup</span><input type="file" id="importFile" class="vh" accept="application/json"></label>
       </div>
     </div>
     <ul id="list" class="list"></ul>
   </section>
 
-  <!-- Setup: sites and checklists -->
-  <section id="setup" class="view" hidden>
+  <section id="setup" class="view" role="tabpanel" aria-labelledby="tab-setup" hidden>
     <div class="card">
       <h1 data-i18n="setupTitle">Sites and checklists</h1>
       <p class="muted" data-i18n="setupHelp">One site per line. A checklist is a name on the first line, then one item per line. Separate checklists with a blank line. Start an item with * to require a photo.</p>
@@ -79,8 +78,7 @@
 <template id="itemTpl">
   <li class="item">
     <label class="check"><input type="checkbox"><span class="txt"></span></label>
-    <label class="photo ghost"><span data-i18n="photo">Photo</span><input type="file" accept="image/*" capture="environment" hidden></label>
-    <img class="thumb" alt="" hidden>
+    <label class="photo ghost"><span data-i18n="photo">Photo</span><input type="file" class="vh" accept="image/*" capture="environment"></label>
   </li>
 </template>
 <script src="app.js"></script>

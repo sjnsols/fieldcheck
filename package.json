@@ -1,0 +1,25 @@
+{
+  "name": "fieldcheck",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Offline checklists for field crews, with photos and a manager summary.",
+  "license": "MIT",
+  "scripts": {
+    "lint": "eslint . && prettier --check . && html-validate public/index.html",
+    "format": "prettier --write . && eslint --fix .",
+    "test": "playwright test",
+    "check": "npm run lint && npm test",
+    "serve": "python3 -m http.server 8080 --directory public"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.65.2",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "html-validate": "11.28.0",
+    "prettier": "3.10.2"
+  },
+  "engines": {
+    "node": ">=26"
+  }
+}

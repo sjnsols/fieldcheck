@@ -1,0 +1,649 @@
+/*
+ * FieldCheck: offline checklists for field crews. MIT license.
+ *
+ * Everything stays on the device: settings in localStorage, completed
+ * checklists (with resized photos) in IndexedDB. The app makes no network
+ * calls; the Content-Security-Policy in index.html enforces that.
+ */
+(function () {
+  'use strict';
+
+  const I18N = {
+    en: {
+      tabCrew: 'Crew',
+      tabManager: 'Manager',
+      tabSetup: 'Setup',
+      offline: 'Offline: everything is saved on this device.',
+      crewTitle: 'Start a checklist',
+      site: 'Site',
+      checklist: 'Checklist',
+      crewName: 'Your name',
+      begin: 'Begin',
+      notes: 'Notes',
+      cancel: 'Cancel',
+      confirmCancel: 'Tap again to discard',
+      submit: 'Submit',
+      photo: 'Photo',
+      saved: 'Saved. You can close the app; it works offline.',
+      mgrTitle: 'Completed checklists',
+      all: 'All',
+      from: 'From',
+      to: 'To',
+      exportCsv: 'Export CSV',
+      exportJson: 'Export backup',
+      importJson: 'Import backup',
+      setupTitle: 'Sites and checklists',
+      setupHelp:
+        'One site per line. A checklist is a name on the first line, then one item per line. Separate checklists with a blank line. Start an item with * to require a photo.',
+      sites: 'Sites',
+      checklists: 'Checklists',
+      save: 'Save',
+      savedSetup: 'Saved.',
+      about: 'Free and open source (MIT). Data stays on this device: nothing is sent anywhere.',
+      stRuns: 'Checklists',
+      stComplete: 'Fully complete',
+      stItems: 'Items done',
+      stSites: 'Sites visited',
+      by: 'by',
+      none: 'Nothing yet for these filters.',
+      needPhoto: 'This item needs a photo: ',
+      imported: 'Imported: ',
+      skipped: ' (skipped, not valid: ',
+      badFile: 'That file is not a FieldCheck backup.',
+      noSetup: 'Add at least one site and one checklist in Setup first.',
+      storageError: 'This browser blocked local storage, so checklists cannot be saved here.',
+      photoError: 'That photo could not be read. Try another one.',
+    },
+    fr: {
+      tabCrew: 'Équipe',
+      tabManager: 'Gestion',
+      tabSetup: 'Réglages',
+      offline: 'Hors ligne : tout est enregistré sur cet appareil.',
+      crewTitle: 'Commencer une liste',
+      site: 'Site',
+      checklist: 'Liste',
+      crewName: 'Votre nom',
+      begin: 'Commencer',
+      notes: 'Notes',
+      cancel: 'Annuler',
+      confirmCancel: 'Touchez encore pour abandonner',
+      submit: 'Envoyer',
+      photo: 'Photo',
+      saved: "Enregistré. Vous pouvez fermer l'appli : elle fonctionne hors ligne.",
+      mgrTitle: 'Listes remplies',
+      all: 'Tous',
+      from: 'Du',
+      to: 'Au',
+      exportCsv: 'Exporter en CSV',
+      exportJson: 'Exporter une sauvegarde',
+      importJson: 'Importer une sauvegarde',
+      setupTitle: 'Sites et listes',
+      setupHelp:
+        'Un site par ligne. Une liste commence par son nom sur la première ligne, puis un élément par ligne. Séparez les listes par une ligne vide. Commencez un élément par * pour exiger une photo.',
+      sites: 'Sites',
+      checklists: 'Listes',
+      save: 'Enregistrer',
+      savedSetup: 'Enregistré.',
+      about: "Gratuit et libre (MIT). Les données restent sur cet appareil : rien n'est envoyé.",
+      stRuns: 'Listes',
+      stComplete: 'Complètes',
+      stItems: 'Éléments faits',
+      stSites: 'Sites visités',
+      by: 'par',
+      none: 'Rien pour ces filtres.',
+      needPhoto: 'Cet élément exige une photo : ',
+      imported: 'Importé : ',
+      skipped: ' (ignorés, non valides : ',
+      badFile: "Ce fichier n'est pas une sauvegarde FieldCheck.",
+      noSetup: "Ajoutez d'abord au moins un site et une liste dans Réglages.",
+      storageError:
+        'Ce navigateur bloque le stockage local : les listes ne peuvent pas être enregistrées ici.',
+      photoError: 'Cette photo ne peut pas être lue. Essayez-en une autre.',
+    },
+  };
+
+  const DEFAULTS = {
+    en: {
+      sites: 'Head office\nWarehouse A\nClient site 12',
+      tpl: 'Opening inspection\nLights and alarms checked\nFloors clear and dry\n*Entrance photographed\nSupplies restocked\n\nWeekly safety check\nFire extinguishers in place\nExits unblocked\n*Any damage photographed\nFirst-aid kit complete',
+    },
+    fr: {
+      sites: 'Siège social\nEntrepôt A\nSite client 12',
+      tpl: "Inspection d'ouverture\nÉclairage et alarmes vérifiés\nPlanchers dégagés et secs\n*Entrée photographiée\nFournitures réapprovisionnées\n\nVérification de sécurité hebdomadaire\nExtincteurs en place\nSorties dégagées\n*Dommages photographiés\nTrousse de premiers soins complète",
+    },
+  };
+
+  // Photos are stored as JPEG data URLs made by shrink(). Anything else in a
+  // backup file is dropped, so an imported file can never inject markup.
+  const PHOTO_RE = /^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+  const MAX_PHOTO_PX = 1280;
+
+  const $ = (id) => document.getElementById(id);
+
+  /* ---------- storage ---------- */
+
+  const store = {
+    get(key, fallback) {
+      try {
+        const value = localStorage.getItem('fieldcheck-' + key);
+        return value === null ? fallback : value;
+      } catch {
+        return fallback;
+      }
+    },
+    set(key, value) {
+      try {
+        localStorage.setItem('fieldcheck-' + key, value);
+      } catch {
+        // Private mode or storage disabled: settings live for this visit only.
+      }
+    },
+  };
+
+  let lang = store.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
+  // The sample sites and checklists follow the language of the first visit.
+  const defaults = DEFAULTS[lang] || DEFAULTS.en;
+  const t = (key) => I18N[lang][key] || I18N.en[key] || key;
+
+  const dbPromise = new Promise((resolve, reject) => {
+    const request = indexedDB.open('fieldcheck', 1);
+    request.onupgradeneeded = () => request.result.createObjectStore('runs', { keyPath: 'id' });
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
+  });
+
+  function withStore(mode, action) {
+    return dbPromise.then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          const request = action(db.transaction('runs', mode).objectStore('runs'));
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        }),
+    );
+  }
+  const putRun = (run) => withStore('readwrite', (s) => s.put(run));
+  const allRuns = () => withStore('readonly', (s) => s.getAll());
+
+  /* ---------- settings ---------- */
+
+  function sites() {
+    return store
+      .get('sites', defaults.sites)
+      .split('\n')
+      .map((s) => s.trim())
+      .filter(Boolean);
+  }
+
+  function templates() {
+    return store
+      .get('tpl', defaults.tpl)
+      .split(/\n\s*\n/)
+      .map((block) => {
+        const lines = block
+          .split('\n')
+          .map((l) => l.trim())
+          .filter(Boolean);
+        return {
+          name: lines[0],
+          items: lines.slice(1).map((l) => ({ text: l.replace(/^\*\s*/, ''), photo: l.startsWith('*') })),
+        };
+      })
+      .filter((x) => x.name && x.items.length);
+  }
+
+  /* ---------- status messages (replace alert/confirm) ---------- */
+
+  let statusTimer = 0;
+  function say(message, isError) {
+    const box = $('status');
+    box.textContent = message;
+    box.classList.toggle('error', Boolean(isError));
+    box.hidden = false;
+    clearTimeout(statusTimer);
+    statusTimer = setTimeout(() => {
+      box.hidden = true;
+    }, 6000);
+  }
+
+  /* ---------- language and tabs ---------- */
+
+  function applyLang() {
+    document.documentElement.lang = lang;
+    $('lang').textContent = lang === 'en' ? 'FR' : 'EN';
+    $('lang').setAttribute('aria-label', lang === 'en' ? 'Français' : 'English');
+    document.querySelectorAll('[data-i18n]').forEach((node) => {
+      node.textContent = t(node.getAttribute('data-i18n'));
+    });
+    renderManager();
+  }
+
+  $('lang').addEventListener('click', () => {
+    lang = lang === 'en' ? 'fr' : 'en';
+    store.set('lang', lang);
+    applyLang();
+  });
+
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+
+  function selectTab(tab, focus) {
+    tabs.forEach((x) => {
+      const selected = x === tab;
+      x.setAttribute('aria-selected', String(selected));
+      x.tabIndex = selected ? 0 : -1;
+      $(x.getAttribute('aria-controls')).hidden = !selected;
+    });
+    if (focus) tab.focus();
+    if (tab.dataset.view === 'manager') renderManager();
+    if (tab.dataset.view === 'setup') {
+      $('sitesTxt').value = sites().join('\n');
+      $('tplTxt').value = store.get('tpl', defaults.tpl);
+    }
+  }
+
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(tab, false));
+    // WAI-ARIA tabs pattern: arrow keys move between tabs, Home/End jump.
+    tab.addEventListener('keydown', (e) => {
+      const keys = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 };
+      if (!(e.key in keys)) return;
+      e.preventDefault();
+      selectTab(tabs[(keys[e.key] + tabs.length) % tabs.length], true);
+    });
+  });
+
+  function showConnection() {
+    $('offline').hidden = navigator.onLine;
+  }
+  window.addEventListener('online', showConnection);
+  window.addEventListener('offline', showConnection);
+
+  function fillSelect(select, values, keepFirst) {
+    const first = keepFirst ? select.options[0] : null;
+    select.replaceChildren();
+    if (first) select.appendChild(first);
+    values.forEach((v, i) => {
+      const option = document.createElement('option');
+      option.value = typeof v === 'string' ? v : String(i);
+      option.textContent = typeof v === 'string' ? v : v.name;
+      select.appendChild(option);
+    });
+  }
+
+  function refreshPickers() {
+    fillSelect($('site'), sites());
+    fillSelect($('tpl'), templates());
+    $('who').value = store.get('who', '');
+  }
+
+  /* ---------- crew flow ---------- */
+
+  let current = null;
+
+  function showStart() {
+    current = null;
+    $('run').hidden = true;
+    $('start').hidden = false;
+  }
+
+  $('start').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const tpl = templates()[Number($('tpl').value)];
+    if (!tpl || !$('site').value) {
+      say(t('noSetup'), true);
+      return;
+    }
+    const who = $('who').value.trim();
+    store.set('who', who);
+    current = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      site: $('site').value,
+      checklist: tpl.name,
+      who,
+      started: new Date().toISOString(),
+      items: tpl.items.map((x) => ({ text: x.text, needPhoto: x.photo, done: false, photo: null })),
+    };
+    $('runTitle').textContent = tpl.name;
+    $('runMeta').textContent = current.site + ' · ' + current.who;
+    $('items').replaceChildren(...current.items.map(itemRow));
+    $('notes').value = '';
+    $('start').hidden = true;
+    $('run').hidden = false;
+    $('done').hidden = true;
+    $('runTitle').focus();
+  });
+
+  function itemRow(item, index) {
+    const li = $('itemTpl').content.firstElementChild.cloneNode(true);
+    const checkbox = li.querySelector('input[type="checkbox"]');
+    const fileInput = li.querySelector('input[type="file"]');
+    checkbox.id = 'item-' + index;
+    li.classList.toggle('need', item.needPhoto);
+    li.querySelector('.txt').textContent = item.text;
+    li.querySelector('[data-i18n]').textContent = t('photo');
+    fileInput.setAttribute('aria-label', t('photo') + ': ' + item.text);
+    checkbox.addEventListener('change', () => {
+      item.done = checkbox.checked;
+    });
+    fileInput.addEventListener('change', () => {
+      const file = fileInput.files[0];
+      if (!file) return;
+      shrink(file)
+        .then((url) => {
+          item.photo = url;
+          let img = li.querySelector('img');
+          if (!img) {
+            img = document.createElement('img');
+            img.className = 'thumb';
+            li.appendChild(img);
+          }
+          img.src = url;
+          img.alt = item.text;
+        })
+        .catch(() => say(t('photoError'), true));
+    });
+    return li;
+  }
+
+  const cancelButton = $('cancel');
+  let cancelArmed = false;
+  cancelButton.addEventListener('click', () => {
+    if (!cancelArmed) {
+      // Two taps instead of a blocking confirm() dialog.
+      cancelArmed = true;
+      cancelButton.textContent = t('confirmCancel');
+      setTimeout(() => {
+        cancelArmed = false;
+        cancelButton.textContent = t('cancel');
+      }, 3000);
+      return;
+    }
+    cancelArmed = false;
+    cancelButton.textContent = t('cancel');
+    showStart();
+  });
+
+  $('run').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const missing = current.items.find((it) => it.done && it.needPhoto && !it.photo);
+    if (missing) {
+      say(t('needPhoto') + missing.text, true);
+      return;
+    }
+    current.notes = $('notes').value.trim();
+    current.finished = new Date().toISOString();
+    putRun(current)
+      .then(() => {
+        showStart();
+        $('done').hidden = false;
+      })
+      .catch(() => say(t('storageError'), true));
+  });
+
+  // Resize photos to at most MAX_PHOTO_PX so months of checklists fit on a phone.
+  function shrink(file) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => {
+        const k = Math.min(1, MAX_PHOTO_PX / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(img.width * k);
+        canvas.height = Math.round(img.height * k);
+        canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        resolve(canvas.toDataURL('image/jpeg', 0.75));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('unreadable image'));
+      };
+      img.src = url;
+    });
+  }
+
+  /* ---------- manager ---------- */
+
+  function filtered(runs) {
+    const site = $('fSite').value;
+    const from = $('fFrom').value;
+    const to = $('fTo').value;
+    return runs
+      .filter((r) => {
+        const day = r.finished.slice(0, 10);
+        return (!site || r.site === site) && (!from || day >= from) && (!to || day <= to);
+      })
+      .sort((a, b) => b.finished.localeCompare(a.finished));
+  }
+
+  const formatDate = (iso) =>
+    new Date(iso).toLocaleString(lang === 'fr' ? 'fr-CA' : 'en-CA', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    });
+
+  // Small DOM helper: builds elements from text only, never from HTML strings.
+  function el(tag, props, ...children) {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    children.filter((c) => c != null).forEach((c) => node.append(c));
+    return node;
+  }
+
+  function stat(label, value) {
+    return el(
+      'div',
+      { className: 'stat' },
+      el('span', { className: 'muted' }, label),
+      el('b', {}, String(value)),
+    );
+  }
+
+  function runEntry(run) {
+    const done = run.items.filter((i) => i.done).length;
+    const complete = done === run.items.length;
+    const items = run.items.map((i) =>
+      el(
+        'li',
+        {},
+        (i.done ? '✅ ' : '⬜ ') + i.text,
+        i.photo ? el('br', {}) : null,
+        i.photo ? el('img', { src: i.photo, alt: i.text }) : null,
+      ),
+    );
+    return el(
+      'li',
+      {},
+      el(
+        'div',
+        { className: 'top' },
+        el('span', {}, run.site + ' · ' + run.checklist),
+        el('span', { className: complete ? 'badge full' : 'badge' }, done + '/' + run.items.length),
+      ),
+      el('div', { className: 'muted small' }, formatDate(run.finished) + ' · ' + t('by') + ' ' + run.who),
+      el(
+        'details',
+        {},
+        el('summary', { className: 'small' }, t('checklist')),
+        el('ul', {}, ...items),
+        run.notes ? el('p', {}, run.notes) : null,
+      ),
+    );
+  }
+
+  function renderManager() {
+    return allRuns()
+      .then((runs) => {
+        const keep = $('fSite').value;
+        fillSelect($('fSite'), Array.from(new Set(runs.map((r) => r.site))).sort(), true);
+        $('fSite').value = keep;
+        const rows = filtered(runs);
+        let done = 0;
+        let total = 0;
+        let full = 0;
+        rows.forEach((r) => {
+          const d = r.items.filter((i) => i.done).length;
+          done += d;
+          total += r.items.length;
+          if (d === r.items.length) full += 1;
+        });
+        $('stats').replaceChildren(
+          stat(t('stRuns'), rows.length),
+          stat(t('stComplete'), rows.length ? Math.round((100 * full) / rows.length) + '%' : '–'),
+          stat(t('stItems'), total ? Math.round((100 * done) / total) + '%' : '–'),
+          stat(t('stSites'), new Set(rows.map((r) => r.site)).size),
+        );
+        $('list').replaceChildren(
+          ...(rows.length ? rows.map(runEntry) : [el('li', { className: 'muted' }, t('none'))]),
+        );
+        return rows;
+      })
+      .catch(() => {
+        say(t('storageError'), true);
+        return [];
+      });
+  }
+  ['fSite', 'fFrom', 'fTo'].forEach((id) => $(id).addEventListener('change', renderManager));
+
+  function download(name, text, type) {
+    const a = el('a', { href: URL.createObjectURL(new Blob([text], { type })), download: name });
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(() => {
+      URL.revokeObjectURL(a.href);
+      a.remove();
+    }, 0);
+  }
+
+  const today = () => new Date().toISOString().slice(0, 10);
+
+  // CSV cells are quoted, and cells a spreadsheet would read as a formula
+  // (=, +, -, @, tab, carriage return) get a leading apostrophe (OWASP advice).
+  function csvCell(value) {
+    let s = String(value == null ? '' : value);
+    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;
+    return '"' + s.replace(/"/g, '""') + '"';
+  }
+
+  $('csv').addEventListener('click', () => {
+    renderManager().then((rows) => {
+      const lines = [['finished', 'site', 'checklist', 'crew', 'item', 'done', 'photo', 'notes'].join(',')];
+      rows.forEach((r) =>
+        r.items.forEach((i) =>
+          lines.push(
+            [
+              r.finished,
+              r.site,
+              r.checklist,
+              r.who,
+              i.text,
+              i.done ? 'yes' : 'no',
+              i.photo ? 'yes' : 'no',
+              r.notes,
+            ]
+              .map(csvCell)
+              .join(','),
+          ),
+        ),
+      );
+      // The byte-order mark makes Excel open the file as UTF-8 (accents intact).
+      download('fieldcheck-' + today() + '.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+    });
+  });
+
+  $('json').addEventListener('click', () => {
+    allRuns().then((runs) => {
+      const backup = {
+        app: 'fieldcheck',
+        version: 1,
+        sites: store.get('sites', defaults.sites),
+        templates: store.get('tpl', defaults.tpl),
+        runs,
+      };
+      download('fieldcheck-backup-' + today() + '.json', JSON.stringify(backup), 'application/json');
+    });
+  });
+
+  /* ---------- import: validate every field before it touches the app ---------- */
+
+  const isText = (v, max) => typeof v === 'string' && v.length <= max;
+  const isDate = (v) => isText(v, 40) && !Number.isNaN(Date.parse(v));
+
+  // Returns a clean copy of a run from a backup file, or null if it isn't one.
+  function cleanRun(r) {
+    if (!r || typeof r !== 'object') return null;
+    if (!isText(r.id, 64) || !isText(r.site, 200) || !isText(r.checklist, 200) || !isText(r.who, 200))
+      return null;
+    if (!isDate(r.finished) || !Array.isArray(r.items) || r.items.length > 500) return null;
+    const items = [];
+    for (const i of r.items) {
+      if (!i || !isText(i.text, 500)) return null;
+      items.push({
+        text: i.text,
+        needPhoto: i.needPhoto === true,
+        done: i.done === true,
+        photo: typeof i.photo === 'string' && PHOTO_RE.test(i.photo) ? i.photo : null,
+      });
+    }
+    return {
+      id: r.id,
+      site: r.site,
+      checklist: r.checklist,
+      who: r.who,
+      started: isDate(r.started) ? r.started : r.finished,
+      finished: r.finished,
+      notes: isText(r.notes, 5000) ? r.notes : '',
+      items,
+    };
+  }
+
+  $('importFile').addEventListener('change', (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    file.text().then((text) => {
+      e.target.value = '';
+      let data;
+      try {
+        data = JSON.parse(text);
+      } catch {
+        data = null;
+      }
+      if (!data || data.app !== 'fieldcheck' || !Array.isArray(data.runs)) {
+        say(t('badFile'), true);
+        return;
+      }
+      const runs = data.runs.map(cleanRun).filter(Boolean);
+      const skipped = data.runs.length - runs.length;
+      Promise.all(runs.map(putRun))
+        .then(() => {
+          say(t('imported') + runs.length + (skipped ? t('skipped') + skipped + ')' : ''), skipped > 0);
+          renderManager();
+        })
+        .catch(() => say(t('storageError'), true));
+    });
+  });
+
+  /* ---------- setup ---------- */
+
+  $('saveSetup').addEventListener('click', () => {
+    store.set('sites', $('sitesTxt').value.trim() || defaults.sites);
+    store.set('tpl', $('tplTxt').value.trim() || defaults.tpl);
+    refreshPickers();
+    $('saveSetup').textContent = t('savedSetup');
+    setTimeout(() => {
+      $('saveSetup').textContent = t('save');
+    }, 1500);
+  });
+
+  /* ---------- start ---------- */
+
+  showConnection();
+  refreshPickers();
+  applyLang();
+  selectTab(tabs[0], false);
+  if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    navigator.serviceWorker.register('sw.js').catch(() => {
+      // Offline mode is a bonus; the app still works online without it.
+    });
+  }
+})();
