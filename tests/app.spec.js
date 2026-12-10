@@ -75,8 +75,8 @@ test('status messages are translated', async ({ page }) => {
   await page.getByRole('button', { name: 'Français' }).click();
   await page.getByLabel('Votre nom').fill('Alex');
   await page.getByRole('button', { name: 'Commencer' }).click();
-  await // The sample checklists keep the language of the first visit (English here).
-  page.getByRole('checkbox', { name: 'Entrance photographed (photo obligatoire)' }).check();
+  // The sample checklists keep the language of the first visit (English here).
+  await page.getByRole('checkbox', { name: 'Entrance photographed (photo obligatoire)' }).check();
   await page.getByRole('button', { name: 'Envoyer' }).click();
   await expect(page.getByRole('status')).toContainText('Cet élément exige une photo');
 });
