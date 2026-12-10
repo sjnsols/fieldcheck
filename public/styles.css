@@ -193,8 +193,10 @@ button,
   flex: none;
   accent-color: var(--accent);
 }
-.item.need .txt::after {
-  content: ' 📷';
+.need-tag {
+  color: var(--muted);
+  font-size: 0.85rem;
+  white-space: nowrap;
 }
 .photo {
   margin: 0;
@@ -306,6 +308,14 @@ button,
 .file:focus-within {
   outline: 3px solid var(--accent);
   outline-offset: 1px;
+}
+.status:empty {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
 }
 .status {
   margin: 0;

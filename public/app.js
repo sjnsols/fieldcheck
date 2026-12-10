@@ -24,6 +24,7 @@
       confirmCancel: 'Tap again to discard',
       submit: 'Submit',
       photo: 'Photo',
+      photoRequired: 'photo required',
       saved: 'Saved. You can close the app; it works offline.',
       mgrTitle: 'Completed checklists',
       all: 'All',
@@ -69,6 +70,7 @@
       confirmCancel: 'Touchez encore pour abandonner',
       submit: 'Envoyer',
       photo: 'Photo',
+      photoRequired: 'photo obligatoire',
       saved: "Enregistré. Vous pouvez fermer l'appli : elle fonctionne hors ligne.",
       mgrTitle: 'Listes remplies',
       all: 'Tous',
@@ -194,15 +196,19 @@
 
   /* ---------- status messages (replace alert/confirm) ---------- */
 
+  // The live region stays in the page at all times (only its text changes), so
+  // screen readers announce every message, the same one twice included.
   let statusTimer = 0;
   function say(message, isError) {
     const box = $('status');
-    box.textContent = message;
-    box.classList.toggle('error', Boolean(isError));
-    box.hidden = false;
     clearTimeout(statusTimer);
+    box.textContent = '';
+    box.classList.toggle('error', Boolean(isError));
+    requestAnimationFrame(() => {
+      box.textContent = message;
+    });
     statusTimer = setTimeout(() => {
-      box.hidden = true;
+      box.textContent = '';
     }, 6000);
   }
 
@@ -215,6 +221,10 @@
     document.querySelectorAll('[data-i18n]').forEach((node) => {
       node.textContent = t(node.getAttribute('data-i18n'));
     });
+    document.querySelectorAll('input[data-item]').forEach((input) => {
+      input.setAttribute('aria-label', t('photo') + ': ' + input.dataset.item);
+    });
+    disarmCancel();
     renderManager();
   }
 
@@ -320,7 +330,11 @@
     checkbox.id = 'item-' + index;
     li.classList.toggle('need', item.needPhoto);
     li.querySelector('.txt').textContent = item.text;
-    li.querySelector('[data-i18n]').textContent = t('photo');
+    // The "photo required" hint is real text (translated), not an icon, so screen readers say it.
+    li.querySelector('.need-tag').hidden = !item.needPhoto;
+    li.querySelector('[data-i18n="photo"]').textContent = t('photo');
+    li.querySelector('[data-i18n="photoRequired"]').textContent = t('photoRequired');
+    fileInput.dataset.item = item.text;
     fileInput.setAttribute('aria-label', t('photo') + ': ' + item.text);
     checkbox.addEventListener('change', () => {
       item.done = checkbox.checked;
@@ -345,21 +359,23 @@
     return li;
   }
 
+  // Two taps instead of a blocking confirm() dialog.
   const cancelButton = $('cancel');
   let cancelArmed = false;
-  cancelButton.addEventListener('click', () => {
-    if (!cancelArmed) {
-      // Two taps instead of a blocking confirm() dialog.
-      cancelArmed = true;
-      cancelButton.textContent = t('confirmCancel');
-      setTimeout(() => {
-        cancelArmed = false;
-        cancelButton.textContent = t('cancel');
-      }, 3000);
-      return;
-    }
+  let cancelTimer = 0;
+  function disarmCancel() {
+    clearTimeout(cancelTimer);
     cancelArmed = false;
     cancelButton.textContent = t('cancel');
+  }
+  cancelButton.addEventListener('click', () => {
+    if (!cancelArmed) {
+      cancelArmed = true;
+      cancelButton.textContent = t('confirmCancel');
+      cancelTimer = setTimeout(disarmCancel, 3000);
+      return;
+    }
+    disarmCancel();
     showStart();
   });
 
@@ -547,37 +563,46 @@
         ),
       );
       // The byte-order mark makes Excel open the file as UTF-8 (accents intact).
-      download('fieldcheck-' + today() + '.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+      download('fieldcheck-' + today() + '.csv', '\ufeff' + lines.join('\r\n'), 'text/csv');
     });
   });
 
   $('json').addEventListener('click', () => {
-    allRuns().then((runs) => {
-      const backup = {
-        app: 'fieldcheck',
-        version: 1,
-        sites: store.get('sites', defaults.sites),
-        templates: store.get('tpl', defaults.tpl),
-        runs,
-      };
-      download('fieldcheck-backup-' + today() + '.json', JSON.stringify(backup), 'application/json');
-    });
+    allRuns()
+      .then((runs) => {
+        const backup = {
+          app: 'fieldcheck',
+          version: 1,
+          sites: store.get('sites', defaults.sites),
+          templates: store.get('tpl', defaults.tpl),
+          runs,
+        };
+        download('fieldcheck-backup-' + today() + '.json', JSON.stringify(backup), 'application/json');
+      })
+      .catch(() => say(t('storageError'), true));
   });
 
   /* ---------- import: validate every field before it touches the app ---------- */
 
+  // Caps sit far above anything the app itself produces; they only stop absurd files.
+  const MAX_FIELD = 10000;
+  const MAX_NOTES = 100000;
+  const MAX_ITEMS = 2000;
+  const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
   const isText = (v, max) => typeof v === 'string' && v.length <= max;
-  const isDate = (v) => isText(v, 40) && !Number.isNaN(Date.parse(v));
+  // The manager view filters on the first 10 characters, so only ISO dates (what the app writes) pass.
+  const isDate = (v) => typeof v === 'string' && ISO_DATE.test(v) && !Number.isNaN(Date.parse(v));
 
   // Returns a clean copy of a run from a backup file, or null if it isn't one.
   function cleanRun(r) {
     if (!r || typeof r !== 'object') return null;
-    if (!isText(r.id, 64) || !isText(r.site, 200) || !isText(r.checklist, 200) || !isText(r.who, 200))
-      return null;
-    if (!isDate(r.finished) || !Array.isArray(r.items) || r.items.length > 500) return null;
+    if (!isText(r.id, 64) || !isText(r.site, MAX_FIELD) || !isText(r.checklist, MAX_FIELD)) return null;
+    if (!isText(r.who, MAX_FIELD) || !isDate(r.finished)) return null;
+    if (!Array.isArray(r.items) || r.items.length > MAX_ITEMS) return null;
+    if (r.notes != null && !isText(r.notes, MAX_NOTES)) return null;
     const items = [];
     for (const i of r.items) {
-      if (!i || !isText(i.text, 500)) return null;
+      if (!i || !isText(i.text, MAX_FIELD)) return null;
       items.push({
         text: i.text,
         needPhoto: i.needPhoto === true,
@@ -592,35 +617,43 @@
       who: r.who,
       started: isDate(r.started) ? r.started : r.finished,
       finished: r.finished,
-      notes: isText(r.notes, 5000) ? r.notes : '',
+      notes: r.notes || '',
       items,
     };
   }
 
   $('importFile').addEventListener('change', (e) => {
     const file = e.target.files[0];
+    // Clear the picker now, so choosing the same file again always fires a change.
+    e.target.value = '';
     if (!file) return;
-    file.text().then((text) => {
-      e.target.value = '';
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch {
-        data = null;
-      }
-      if (!data || data.app !== 'fieldcheck' || !Array.isArray(data.runs)) {
+    file
+      .text()
+      .catch(() => {
         say(t('badFile'), true);
-        return;
-      }
-      const runs = data.runs.map(cleanRun).filter(Boolean);
-      const skipped = data.runs.length - runs.length;
-      Promise.all(runs.map(putRun))
-        .then(() => {
-          say(t('imported') + runs.length + (skipped ? t('skipped') + skipped + ')' : ''), skipped > 0);
-          renderManager();
-        })
-        .catch(() => say(t('storageError'), true));
-    });
+        return null;
+      })
+      .then((text) => {
+        if (text == null) return;
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          data = null;
+        }
+        if (!data || data.app !== 'fieldcheck' || !Array.isArray(data.runs)) {
+          say(t('badFile'), true);
+          return;
+        }
+        const runs = data.runs.map(cleanRun).filter(Boolean);
+        const skipped = data.runs.length - runs.length;
+        Promise.all(runs.map(putRun))
+          .then(() => {
+            say(t('imported') + runs.length + (skipped ? t('skipped') + skipped + ')' : ''), skipped > 0);
+            renderManager();
+          })
+          .catch(() => say(t('storageError'), true));
+      });
   });
 
   /* ---------- setup ---------- */
