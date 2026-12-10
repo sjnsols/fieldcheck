@@ -588,7 +588,7 @@
   const MAX_FIELD = 10000;
   const MAX_NOTES = 100000;
   const MAX_ITEMS = 2000;
-  const MAX_PHOTO_CHARS = 5_000_000; // a resized photo is well under 1 MB
+  const MAX_PHOTO_CHARS = 5 * 1024 * 1024; // a resized photo is well under 1 MB
   const MAX_FILE_BYTES = 500 * 1024 * 1024;
   const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
   const isText = (v, max) => typeof v === 'string' && v.length <= max;
