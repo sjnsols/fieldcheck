@@ -1,6 +1,6 @@
 # Security policy
 
-FieldCheck runs entirely in the browser. It has no server, no account and no network calls, and its Content-Security-Policy blocks any connection to another site. Data lives in the browser's own storage on the device.
+FieldCheck runs entirely in the browser. It has no server and no account, and the app itself makes no network calls. Checklists and photos live in the browser's own storage on the device. Its Content-Security-Policy blocks every outside script and connection except Cloudflare Web Analytics, which counts page views on the demo site without cookies and never sees what you enter.
 
 ## Reporting a problem
 

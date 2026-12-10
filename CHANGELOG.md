@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-10)
+
+- The demo site's page counter (Cloudflare Web Analytics, no cookies) is allowed by the security policy; the app's own data still never leaves the device.
+
 ## 1.1.0 (2026-12-10)
 
 - Security: backup files are validated field by field before import; only real image data is kept for photos, so a crafted file can't inject markup.

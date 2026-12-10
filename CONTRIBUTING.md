@@ -22,7 +22,7 @@ To try the app, run `npm run serve` and open http://localhost:8080.
 
 ## Rules
 
-- Keep it dependency-free at runtime and offline-first. No network calls, analytics or external CDNs.
+- Keep it dependency-free at runtime and offline-first. The app makes no network calls and loads no outside code; the only outside script the CSP allows is Cloudflare Web Analytics on the demo site (page counts, no cookies).
 - Every string the user sees exists in English and French.
 - Build DOM with `textContent` and elements, never with HTML strings from data.
 - Bump `CACHE` in `public/sw.js` on every release, and never break the backup format (`version: 1`) without a migration.

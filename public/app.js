@@ -3,7 +3,8 @@
  *
  * Everything stays on the device: settings in localStorage, completed
  * checklists (with resized photos) in IndexedDB. The app makes no network
- * calls; the Content-Security-Policy in index.html enforces that.
+ * calls. The Content-Security-Policy in index.html blocks outside code, except
+ * the demo site's cookieless page counter (Cloudflare Web Analytics).
  */
 (function () {
   'use strict';
@@ -40,7 +41,7 @@
       checklists: 'Checklists',
       save: 'Save',
       savedSetup: 'Saved.',
-      about: 'Free and open source (MIT). Data stays on this device: nothing is sent anywhere.',
+      about: 'Free and open source (MIT). Your checklists and photos never leave this device.',
       stRuns: 'Checklists',
       stComplete: 'Fully complete',
       stItems: 'Items done',
@@ -86,7 +87,7 @@
       checklists: 'Listes',
       save: 'Enregistrer',
       savedSetup: 'Enregistré.',
-      about: "Gratuit et libre (MIT). Les données restent sur cet appareil : rien n'est envoyé.",
+      about: 'Gratuit et libre (MIT). Vos listes et vos photos ne quittent jamais cet appareil.',
       stRuns: 'Listes',
       stComplete: 'Complètes',
       stItems: 'Éléments faits',

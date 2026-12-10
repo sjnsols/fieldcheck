@@ -8,7 +8,7 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 - **Photos where they matter.** Mark an item with `*` and it can't be submitted as done without a photo. Photos are resized so months of checklists fit on a phone.
 - **Manager view.** Filter by site and date, see completion rates, export CSV, and back up or move data with a JSON file.
 - **Bilingual.** English and French.
-- **No server, no account, no tracking.** Nothing is sent anywhere.
+- **No server, no account.** Your checklists and photos never leave the device. (The demo site counts page views with Cloudflare Web Analytics, without cookies.)
 
 ## Use it
 
@@ -47,6 +47,6 @@ Des listes de contrôle hors ligne pour les équipes terrain : entretien, gestio
 - **Des photos là où ça compte.** Un élément marqué d'un `*` ne peut pas être coché sans photo.
 - **Vue gestion.** Filtres par site et par date, taux de complétion, export CSV, sauvegarde JSON.
 - **Bilingue.** Français et anglais.
-- **Aucun serveur, aucun compte, aucun pistage.**
+- **Aucun serveur, aucun compte.** Vos listes et vos photos ne quittent jamais l'appareil. (Le site de démonstration compte les pages vues avec Cloudflare Web Analytics, sans témoins.)
 
 Besoin d'une version adaptée à vos opérations (données partagées entre équipes, liens avec la facturation et les horaires, rapports pour vos clients)? [Réservez un appel gratuit de 30 minutes](https://calendly.com/sjnsols/30-minute-intro-call) avec Solutions SJN.
