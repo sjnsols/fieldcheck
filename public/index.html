@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self'; style-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FieldCheck</title>
 <meta name="description" content="Offline checklists for field crews, with photos and a manager summary. Free and open source.">
@@ -72,7 +72,7 @@
       <label><span data-i18n="checklists">Checklists</span><textarea id="tplTxt" rows="12"></textarea></label>
       <div class="row"><button type="button" class="primary" id="saveSetup" data-i18n="save">Save</button></div>
     </div>
-    <p class="muted small"><span data-i18n="about">Free and open source (MIT). Data stays on this device: nothing is sent anywhere.</span></p>
+    <p class="muted small"><span data-i18n="about">Free and open source (MIT). Your checklists and photos never leave this device.</span></p>
   </section>
 </main>
 <template id="itemTpl">

@@ -1,6 +1,6 @@
 {
   "name": "fieldcheck",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "private": true,
   "description": "Offline checklists for field crews, with photos and a manager summary.",
   "license": "MIT",

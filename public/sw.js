@@ -1,6 +1,6 @@
 // Offline cache: the whole app is six small files. Bump CACHE on every release
 // so installed copies pick up the new files.
-const CACHE = 'fieldcheck-v2';
+const CACHE = 'fieldcheck-v3';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
