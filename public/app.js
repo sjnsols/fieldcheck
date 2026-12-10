@@ -3,7 +3,8 @@
  *
  * Everything stays on the device: settings in localStorage, completed
  * checklists (with resized photos) in IndexedDB. The app makes no network
- * calls; the Content-Security-Policy in index.html enforces that.
+ * calls. The Content-Security-Policy in index.html blocks outside code, except
+ * the demo site's cookieless page counter (Cloudflare Web Analytics).
  */
 (function () {
   'use strict';
