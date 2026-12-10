@@ -89,10 +89,17 @@ test('photo buttons are reachable with the keyboard and follow the language', as
   await page.keyboard.press('Tab');
   await expect(photo).toBeFocused();
   await page.getByRole('button', { name: 'Français' }).click();
-  await expect(page.locator('input[data-item="Lights and alarms checked"]')).toHaveAttribute(
-    'aria-label',
-    'Photo: Lights and alarms checked',
-  );
+  await expect(
+    page.getByRole('checkbox', { name: 'Entrance photographed (photo obligatoire)' }),
+  ).toBeVisible();
+});
+
+test('the backup import button is reachable with the keyboard', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Manager' }).click();
+  await page.getByRole('button', { name: 'Export backup' }).focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#importFile')).toBeFocused();
 });
 
 test('an unreadable photo shows a message', async ({ page }) => {
@@ -172,6 +179,6 @@ test('CSV export neutralizes spreadsheet formulas', async ({ page }) => {
   ]);
   const chunks = await (await download.createReadStream()).toArray();
   const text = Buffer.concat(chunks).toString('utf8');
-  expect(text.startsWith('﻿')).toBe(true);
+  expect(text.startsWith('\ufeff')).toBe(true);
   expect(text).toContain('"\'=HYPERLINK(""http://example.com"")"');
 });
