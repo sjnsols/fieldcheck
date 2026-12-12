@@ -68,6 +68,11 @@
     <div class="card">
       <h1 data-i18n="setupTitle">Sites and checklists</h1>
       <p class="muted" data-i18n="setupHelp">One site per line. A checklist is a name on the first line, then one item per line. Separate checklists with a blank line. Start an item with * to require a photo.</p>
+      <p class="muted" data-i18n="csvHelp">Or import them from a spreadsheet: one row per checklist item, with the columns site, checklist, item and photo (yes or no). Commas or semicolons both work. The import fills the boxes below; check them, then Save.</p>
+      <div class="row">
+        <label class="ghost file"><span data-i18n="importCsv">Import a CSV file</span><input type="file" id="csvFile" class="vh" accept=".csv,.txt,.tsv,text/csv,text/plain"></label>
+        <button type="button" class="ghost" id="sampleCsv" data-i18n="sampleCsv">Download a sample CSV</button>
+      </div>
       <label><span data-i18n="sites">Sites</span><textarea id="sitesTxt" rows="5"></textarea></label>
       <label><span data-i18n="checklists">Checklists</span><textarea id="tplTxt" rows="12"></textarea></label>
       <div class="row"><button type="button" class="primary" id="saveSetup" data-i18n="save">Save</button></div>

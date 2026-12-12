@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.0 (2026-12-12)
+
+- Setup can import sites and checklists from a CSV file: one row per item, English or French column names, commas, semicolons or tabs, and UTF-8, Windows-1252 or UTF-16 files (accents intact). The import fills the Setup boxes for review; nothing is saved until Save.
+- Setup offers a sample CSV in the language on screen (semicolons in French, as French-language Excel expects).
+- Stored data and the backup format are unchanged.
+- The offline cache is renamed so installed copies update.
+- README booking links carry UTM tags.
+
 ## 1.1.1 (2026-12-10)
 
 - The demo site's page counter (Cloudflare Web Analytics, no cookies) is allowed by the security policy; the app's own data still never leaves the device.

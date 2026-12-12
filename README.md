@@ -6,6 +6,7 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 
 - **Works offline.** Install it to the home screen. Everything is stored on the device.
 - **Photos where they matter.** Mark an item with `*` and it can't be submitted as done without a photo. Photos are resized so months of checklists fit on a phone.
+- **Import from a spreadsheet.** Load sites and checklists from a CSV file made in Excel or Google Sheets, in English or French.
 - **Manager view.** Filter by site and date, see completion rates, export CSV, and back up or move data with a JSON file.
 - **Bilingual.** English and French.
 - **No server, no account.** Your checklists and photos never leave the device. (The demo site counts page views with Cloudflare Web Analytics, without cookies.)
@@ -13,6 +14,16 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 ## Use it
 
 Publish the `public/` folder on any static host (GitHub Pages, Cloudflare Pages, Netlify). The service worker needs `https://` or `localhost`. In **Setup**, list your sites and write your checklists: a name on the first line, one item per line, a blank line between checklists.
+
+### Import from a spreadsheet
+
+If your checklists already live in a spreadsheet, save it as CSV and use **Import a CSV file** in Setup. **Download a sample CSV** gives the layout:
+
+- One row per checklist item, with the columns `site`, `checklist`, `item` and `photo` (French headers work too: `site`, `liste`, `élément`, `photo`). Column order doesn't matter and extra columns are ignored.
+- A row with only a site adds a site. A blank checklist cell continues the checklist above, as with merged cells.
+- `photo` accepts yes, oui, x or 1. An item starting with `*` also requires a photo.
+- Commas, semicolons (French-language Excel) and tabs all work, and accents survive the usual Excel formats (CSV UTF-8, CSV and Unicode text).
+- The import only fills the Setup boxes. Check them, then Save. Files are limited to 1 MB and 5,000 rows.
 
 ## Develop
 
@@ -31,7 +42,7 @@ Data lives on one device. To combine several crews' phones, each crew exports a 
 
 ## Need it adapted to your operation?
 
-SJN Solutions builds and connects this kind of system for operations teams: shared data across crews, links to invoicing and scheduling, and reports for your clients. [Book a free 30-minute call](https://calendly.com/sjnsols/30-minute-intro-call) · [sjnsols.com](https://sjnsols.com)
+SJN Solutions builds and connects this kind of system for operations teams: shared data across crews, links to invoicing and scheduling, and reports for your clients. [Book a free 30-minute call](https://calendly.com/sjnsols/30-minute-intro-call?utm_source=github&utm_medium=readme&utm_campaign=fieldcheck) · [sjnsols.com](https://sjnsols.com/?utm_source=github&utm_medium=readme&utm_campaign=fieldcheck)
 
 MIT license. Contributions welcome.
 
@@ -45,8 +56,9 @@ Des listes de contrôle hors ligne pour les équipes terrain : entretien, gestio
 
 - **Fonctionne hors ligne.** Installez-la sur l'écran d'accueil. Tout reste sur l'appareil.
 - **Des photos là où ça compte.** Un élément marqué d'un `*` ne peut pas être coché sans photo.
+- **Import d'un tableur.** Chargez vos sites et vos listes à partir d'un fichier CSV fait dans Excel ou Google Sheets, en français ou en anglais : une ligne par élément, avec les colonnes `site`, `liste`, `élément` et `photo` (oui ou non). Le point-virgule d'Excel en français fonctionne, et les accents sont conservés. Un exemple CSV se télécharge dans Réglages.
 - **Vue gestion.** Filtres par site et par date, taux de complétion, export CSV, sauvegarde JSON.
 - **Bilingue.** Français et anglais.
 - **Aucun serveur, aucun compte.** Vos listes et vos photos ne quittent jamais l'appareil. (Le site de démonstration compte les pages vues avec Cloudflare Web Analytics, sans témoins.)
 
-Besoin d'une version adaptée à vos opérations (données partagées entre équipes, liens avec la facturation et les horaires, rapports pour vos clients)? [Réservez un appel gratuit de 30 minutes](https://calendly.com/sjnsols/30-minute-intro-call) avec Solutions SJN.
+Besoin d'une version adaptée à vos opérations (données partagées entre équipes, liens avec la facturation et les horaires, rapports pour vos clients)? [Réservez un appel gratuit de 30 minutes](https://calendly.com/sjnsols/30-minute-intro-call?utm_source=github&utm_medium=readme&utm_campaign=fieldcheck) avec Solutions SJN.
