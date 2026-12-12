@@ -27,7 +27,7 @@ test('a CSV fills the sites and checklists, and Save makes them usable', async (
     ),
   );
   await expect(page.getByRole('status')).toHaveText(
-    'Loaded 2 sites and 2 checklists from the file. Check them, then Save.',
+    'Loaded from the file: 2 sites and 2 checklists. Check them, then Save.',
   );
   await expect(page.getByLabel('Sites')).toHaveValue('Depot North\nTower 2, lobby');
   await expect(page.getByLabel('Checklists')).toHaveValue(
@@ -49,6 +49,7 @@ test('nothing is stored until Save', async ({ page }) => {
   await openSetup(page);
   await importCsv(page, utf8('site\nSomewhere new'));
   await expect(page.getByLabel('Sites')).toHaveValue('Somewhere new');
+  await expect(page.getByRole('status')).toHaveText('Loaded from the file: 1 site. Check them, then Save.');
   await page.reload();
   await page.getByRole('tab', { name: 'Setup' }).click();
   await expect(page.getByLabel('Sites')).toHaveValue('Head office\nWarehouse A\nClient site 12');
@@ -60,13 +61,27 @@ test('a French Excel file (semicolons, Windows-1252) keeps its accents', async (
   await importCsv(page, Buffer.from(text.join('\r\n'), 'latin1'));
   await expect(page.getByLabel('Sites')).toHaveValue('Entrepôt Lévis');
   await expect(page.getByLabel('Checklists')).toHaveValue('Vérification\n*Extincteurs vérifiés');
+  await expect(page.getByRole('status')).toHaveText(
+    'Loaded from the file: 1 site and 1 checklist. Check them, then Save.',
+  );
+
+  // Characters only Windows-1252 has (’ = 0x92, œ = 0x9c), common in Québec French.
+  const cp1252 = Buffer.concat([
+    Buffer.from('liste;élément\r\nC', 'latin1'),
+    Buffer.from([0x9c]),
+    Buffer.from('ur;Porte d', 'latin1'),
+    Buffer.from([0x92]),
+    Buffer.from('entrée fermée', 'latin1'),
+  ]);
+  await importCsv(page, cp1252);
+  await expect(page.getByLabel('Checklists')).toHaveValue('Cœur\nPorte d’entrée fermée');
 });
 
 test('UTF-8 with a byte-order mark, UTF-16 tab-separated text and Mac line endings all import', async ({
   page,
 }) => {
   await openSetup(page);
-  await importCsv(page, utf8('﻿site,checklist,item\rQuébec,,\r,Ouverture,Café prêt'));
+  await importCsv(page, utf8('\ufeffsite,checklist,item\rQuébec,,\r,Ouverture,Café prêt'));
   await expect(page.getByLabel('Sites')).toHaveValue('Québec');
   await expect(page.getByLabel('Checklists')).toHaveValue('Ouverture\nCafé prêt');
 
@@ -109,6 +124,8 @@ test('a file without the expected columns is refused with a clear message', asyn
   );
   await importCsv(page, Buffer.alloc(0));
   await expect(page.getByRole('status')).toContainText('needs a header row');
+  await importCsv(page, utf8('site,item\nDepot,Lights off'));
+  await expect(page.getByRole('status')).toContainText('needs a header row');
   await importCsv(page, utf8('site,checklist,item\n,,\n'));
   await expect(page.getByRole('status')).toHaveText('No sites or checklist items were found in that file.');
   await expect(page.getByLabel('Sites')).toHaveValue('Head office\nWarehouse A\nClient site 12');
@@ -121,6 +138,11 @@ test('files that are too large or too long are refused', async ({ page }) => {
   await importCsv(page, utf8('site\n' + 'x\n'.repeat(5001)));
   await expect(page.getByRole('status')).toHaveText('That file is too large (1 MB or 5,000 rows at most).');
   await expect(page.getByLabel('Sites')).toHaveValue('Head office\nWarehouse A\nClient site 12');
+  // Exactly 5,000 rows is still accepted.
+  await importCsv(page, utf8('site\n' + Array.from({ length: 5000 }, (_, i) => 'Site ' + i).join('\n')));
+  await expect(page.getByRole('status')).toHaveText(
+    'Loaded from the file: 5000 sites. Check them, then Save.',
+  );
 });
 
 test('hostile cell values stay plain text', async ({ page }) => {
@@ -149,7 +171,7 @@ test('the sample CSV follows the language and imports back to the sample setup',
   ]);
   expect(en.suggestedFilename()).toBe('fieldcheck-sample.csv');
   const enText = await read(en);
-  expect(enText.startsWith('﻿"site","checklist","item","photo"\r\n')).toBe(true);
+  expect(enText.startsWith('\ufeff"site","checklist","item","photo"\r\n')).toBe(true);
   expect(enText).toContain('"","Opening inspection","Entrance photographed","yes"');
 
   const before = await page.getByLabel('Checklists').inputValue();
@@ -159,11 +181,11 @@ test('the sample CSV follows the language and imports back to the sample setup',
   await page.getByRole('button', { name: 'Français' }).click();
   const [fr] = await Promise.all([
     page.waitForEvent('download'),
-    page.getByRole('button', { name: 'Télécharger un exemple CSV' }).click(),
+    page.getByRole('button', { name: 'Télécharger un exemple de fichier CSV' }).click(),
   ]);
   expect(fr.suggestedFilename()).toBe('fieldcheck-exemple.csv');
   const frText = await read(fr);
-  expect(frText.startsWith('﻿"site";"liste";"élément";"photo"\r\n')).toBe(true);
+  expect(frText.startsWith('\ufeff"site";"liste";"élément";"photo"\r\n')).toBe(true);
   expect(frText).toContain('"";"Inspection d\'ouverture";"Entrée photographiée";"oui"');
 });
 

@@ -59,7 +59,12 @@
       sampleCsv: 'Download a sample CSV',
       csvHelp:
         'Or import them from a spreadsheet: one row per checklist item, with the columns site, checklist, item and photo (yes or no). Commas or semicolons both work. The import fills the boxes below; check them, then Save.',
-      csvLoaded: 'Loaded {sites} sites and {lists} checklists from the file. Check them, then Save.',
+      csvLoaded: 'Loaded from the file: {what}. Check them, then Save.',
+      csvAnd: ' and ',
+      oneSite: '1 site',
+      manySites: '{n} sites',
+      oneList: '1 checklist',
+      manyLists: '{n} checklists',
       csvNoColumns:
         'That file needs a header row with the columns site, checklist and item. The sample CSV shows the layout.',
       csvEmpty: 'No sites or checklist items were found in that file.',
@@ -113,15 +118,19 @@
         'Ce navigateur bloque le stockage local : les listes ne peuvent pas être enregistrées ici.',
       photoError: 'Cette photo ne peut pas être lue. Essayez-en une autre.',
       importCsv: 'Importer un fichier CSV',
-      sampleCsv: 'Télécharger un exemple CSV',
+      sampleCsv: 'Télécharger un exemple de fichier CSV',
       csvHelp:
-        "Vous pouvez aussi les importer à partir d'un tableur : une ligne par élément de liste, avec les colonnes site, liste, élément et photo (oui ou non). La virgule et le point-virgule fonctionnent tous les deux. L'import remplit les champs ci-dessous; vérifiez-les, puis enregistrez.",
-      csvLoaded:
-        '{sites} sites et {lists} listes chargés à partir du fichier. Vérifiez-les, puis enregistrez.',
+        "Vous pouvez aussi les importer à partir d'un tableur : une ligne par élément de liste, avec les colonnes site, liste, élément et photo (oui ou non). La virgule et le point-virgule fonctionnent tous les deux. L'importation remplit les champs ci-dessous; vérifiez-les, puis enregistrez.",
+      csvLoaded: 'Contenu du fichier : {what}. Vérifiez, puis enregistrez.',
+      csvAnd: ' et ',
+      oneSite: '1 site',
+      manySites: '{n} sites',
+      oneList: '1 liste',
+      manyLists: '{n} listes',
       csvNoColumns:
-        "Ce fichier doit avoir une ligne d'en-tête avec les colonnes site, liste et élément. L'exemple CSV montre la disposition.",
+        "Ce fichier doit avoir une ligne d'en-tête avec les colonnes site, liste et élément. L'exemple de fichier CSV montre le format attendu.",
       csvEmpty: "Aucun site ni élément de liste n'a été trouvé dans ce fichier.",
-      csvTooBig: 'Ce fichier est trop volumineux (1 Mo ou 5 000 lignes au maximum).',
+      csvTooBig: 'Ce fichier est trop volumineux (1 Mo ou 5\u00a0000 lignes au maximum).',
       csvUnreadable: 'Ce fichier ne peut pas être lu.',
     },
   };
@@ -716,7 +725,12 @@
   };
   const YES = new Set(['yes', 'y', 'oui', 'o', 'true', 'vrai', '1', 'x', '*']);
 
-  const fold = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+  const fold = (s) =>
+    s
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .trim()
+      .toLowerCase();
 
   // Excel saves "CSV UTF-8", plain "CSV" in the Windows-1252 code page, or "Unicode text"
   // in UTF-16: accents survive all three.
@@ -776,7 +790,9 @@
     Object.entries(CSV_COLUMNS).forEach(([key, names]) => {
       col[key] = header.findIndex((h) => names.includes(h));
     });
+    // Items need a checklist to belong to, so an item column without one is refused too.
     if (col.site < 0 && (col.checklist < 0 || col.item < 0)) return null;
+    if (col.item >= 0 && col.checklist < 0) return null;
     // Cells become single lines, because the Setup text format is line based.
     const cellAt = (row, i) =>
       i < 0
@@ -800,6 +816,17 @@
       lists.get(list).push((photo ? '*' : '') + text);
     });
     return { sites, lists };
+  }
+
+  // "2 sites and 1 checklist", leaving out a part the file did not have.
+  function loadedSummary(siteCount, listCount) {
+    const count = (n, one, many) => (n === 1 ? t(one) : t(many).replace('{n}', n));
+    return [
+      siteCount ? count(siteCount, 'oneSite', 'manySites') : '',
+      listCount ? count(listCount, 'oneList', 'manyLists') : '',
+    ]
+      .filter(Boolean)
+      .join(t('csvAnd'));
   }
 
   $('csvFile').addEventListener('change', (e) => {
@@ -835,7 +862,7 @@
             '\n\n',
           );
         }
-        say(t('csvLoaded').replace('{sites}', setup.sites.length).replace('{lists}', setup.lists.size));
+        say(t('csvLoaded').replace('{what}', loadedSummary(setup.sites.length, setup.lists.size)));
       },
       () => say(t('csvUnreadable'), true),
     );
@@ -852,7 +879,11 @@
     parseTemplates(sample.tpl).forEach((tpl) =>
       tpl.items.forEach((item) => lines.push(row(['', tpl.name, item.text, yesNo[Number(item.photo)]]))),
     );
-    download(fr ? 'fieldcheck-exemple.csv' : 'fieldcheck-sample.csv', '﻿' + lines.join('\r\n'), 'text/csv');
+    download(
+      fr ? 'fieldcheck-exemple.csv' : 'fieldcheck-sample.csv',
+      '\ufeff' + lines.join('\r\n'),
+      'text/csv',
+    );
   });
 
   /* ---------- start ---------- */
