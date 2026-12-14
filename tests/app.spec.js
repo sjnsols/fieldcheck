@@ -182,3 +182,12 @@ test('CSV export neutralizes spreadsheet formulas', async ({ page }) => {
   expect(text.startsWith('\ufeff')).toBe(true);
   expect(text).toContain('"\'=HYPERLINK(""http://example.com"")"');
 });
+
+test('footer links to SJN Solutions in both languages', async ({ page }) => {
+  await page.goto('/');
+  const link = page.locator('footer a');
+  await expect(link).toHaveText('Made by SJN Solutions');
+  await expect(link).toHaveAttribute('href', /^https:\/\/sjnsols\.com\/\?utm_source=fieldcheck/);
+  await page.getByRole('button', { name: 'FR' }).click();
+  await expect(link).toHaveText('Une application de Solutions SJN');
+});

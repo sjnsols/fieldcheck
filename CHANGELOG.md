@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.1 (2026-12-14)
+
+- The demo site has a robots.txt and a sitemap so search engines can find it, and a footer link to SJN Solutions (EN/FR).
+- The offline cache is renamed so installed copies update.
+
 ## 1.2.0 (2026-12-12)
 
 - Setup can import sites and checklists from a CSV file: one row per item, English or French column names, commas, semicolons or tabs, and UTF-8, Windows-1252 or UTF-16 files (accents intact; on a Mac, save as CSV UTF-8). The import fills the Setup boxes for review; nothing is saved until Save.
