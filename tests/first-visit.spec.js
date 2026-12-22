@@ -62,11 +62,11 @@ test('the manager example is labelled, never stored, and gives way to real check
   await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
   await page.getByRole('button', { name: 'Show me an example' }).click();
   await expect(page.locator('#exampleNote')).toBeVisible();
-  await expect(page.locator('#list .badge')).toHaveCount(4);
+  await expect(page.locator('#list .badge:not(.alert)')).toHaveCount(4);
   await expect(page.getByRole('button', { name: 'Export CSV' })).toBeDisabled();
   await page.reload();
   await page.getByRole('tab', { name: 'Manager' }).click();
-  await expect(page.locator('#list .badge')).toHaveCount(0);
+  await expect(page.locator('#list .badge:not(.alert)')).toHaveCount(0);
 });
 
 test('a setup link carries the lists to another phone, only after a yes', async ({ page, browser }) => {

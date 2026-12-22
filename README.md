@@ -6,6 +6,7 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 
 - **Works offline.** Install it to the home screen. Everything is stored on the device.
 - **Photos where they matter.** Mark an item with `*` and it can't be submitted as done without a photo. Photos are resized so months of checklists fit on a phone.
+- **Problems come first.** One tap on **Problem** flags an item, with a few words or a photo. The manager sees every flagged item at the top, before the checklists.
 - **Import from a spreadsheet.** Load sites and checklists from an Excel (.xlsx) or CSV file, in English or French.
 - **Set up a crew with one link.** Setup copies a link that carries your sites and checklists. Opening it on a phone offers them; nothing changes without a yes.
 - **Manager view.** Filter by site and date, see completion rates, export CSV, and back up or move data with a JSON file.
@@ -61,6 +62,7 @@ Des listes de contrôle hors ligne pour les équipes terrain : entretien, gestio
 
 - **Fonctionne hors ligne.** Installez-la sur l'écran d'accueil. Tout reste sur l'appareil.
 - **Des photos là où ça compte.** Un élément marqué d'un `*` ne peut pas être coché sans photo.
+- **Les problèmes d'abord.** Un toucher sur **Problème** signale un élément, avec quelques mots ou une photo. La gestion voit tous les éléments signalés en haut, avant les listes.
 - **Importation à partir d'un tableur.** Chargez vos sites et vos listes à partir d'un fichier Excel (.xlsx) ou CSV, en français ou en anglais : une ligne par élément, avec les colonnes `site`, `liste`, `élément` et `photo` (oui ou non). Le point-virgule d'Excel en français fonctionne, et les accents sont conservés. Un exemple de fichier CSV se télécharge dans Réglages.
 - **Une équipe prête avec un seul lien.** Réglages copie un lien qui contient vos sites et vos listes. L'ouvrir sur un téléphone les propose; rien ne change sans un oui. Le contenu voyage après le `#` de l'adresse, que les navigateurs n'envoient jamais à un serveur; toute personne qui a le lien peut le lire. L'application sur l'écran d'accueil de l'iPhone garde ses propres données : ajoutez-la d'abord, puis collez le lien dans ses Réglages.
 - **Vue gestion.** Filtres par site et par date, taux de complétion, export CSV, sauvegarde JSON.

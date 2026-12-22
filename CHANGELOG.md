@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0 (unreleased)
+
+- Crew: every item has a Note and a Problem button. A problem needs a few words or a photo before the checklist can be submitted.
+- Manager: problems from every checklist shown come first, newest at the top, with their note, photo, site and name. In each checklist, the items with a problem come first too.
+- The CSV has two more columns at the end, `problem` and `item note`; the columns before them keep their place. Backups keep both, still in format version 1.
+- Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the problems and notes, so update every phone.
+- The offline cache is renamed so installed copies update.
+
 ## 1.3.0 (2026-12-22)
 
 - A first visit explains the app: what it does, a working example (tick an item on the phone, the manager's record follows) and the three steps. People who already use it don't see it; "How it works" in the footer brings it back.

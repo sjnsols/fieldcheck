@@ -83,6 +83,18 @@
       submit: 'Submit',
       photo: 'Photo',
       photoRequired: 'photo required',
+      note: 'Note',
+      problem: 'Problem',
+      problemAsk: 'What is wrong?',
+      problemEmpty: 'Say what is wrong, or take a photo: ',
+      problemsTitle: 'Problems to look at',
+      problemsAll: 'Show all {n}',
+      oneProblem: '1 problem',
+      manyProblems: '{n} problems',
+      listTitle: 'All checklists',
+      stProblems: 'Problems',
+      colon: ': ',
+      exampleProblem: 'No bandages left',
       saved: 'Saved. You can close the app; it works offline.',
       mgrTitle: 'Completed checklists',
       all: 'All',
@@ -204,6 +216,18 @@
       submit: 'Envoyer',
       photo: 'Photo',
       photoRequired: 'photo obligatoire',
+      note: 'Note',
+      problem: 'Problème',
+      problemAsk: "Qu'est-ce qui ne va pas?",
+      problemEmpty: 'Dites ce qui ne va pas ou prenez une photo\u00a0: ',
+      problemsTitle: 'Problèmes à regarder',
+      problemsAll: 'Afficher les {n}',
+      oneProblem: '1 problème',
+      manyProblems: '{n} problèmes',
+      listTitle: 'Toutes les listes',
+      stProblems: 'Problèmes',
+      colon: '\u00a0: ',
+      exampleProblem: 'Il ne reste plus de pansements',
       saved: "Enregistré. Vous pouvez fermer l'appli : elle fonctionne hors ligne.",
       mgrTitle: 'Listes remplies',
       all: 'Tous',
@@ -374,9 +398,7 @@
     document.querySelectorAll('[data-i18n]').forEach((node) => {
       node.textContent = t(node.getAttribute('data-i18n'));
     });
-    document.querySelectorAll('input[data-item]').forEach((input) => {
-      input.setAttribute('aria-label', t('photo') + ': ' + input.dataset.item);
-    });
+    document.querySelectorAll('[data-item]').forEach(nameControl);
     disarmCancel();
     renderDemo();
     renderLayout();
@@ -384,6 +406,11 @@
     if (current) showProgress();
     if (offered) showOffer();
     renderManager();
+  }
+
+  // Every row has the same buttons, so each one says its item to screen readers: "Problem: Lights off".
+  function nameControl(node) {
+    node.setAttribute('aria-label', t(node.dataset.label) + t('colon') + node.dataset.item);
   }
 
   $('lang').addEventListener('click', () => {
@@ -550,7 +577,14 @@
       checklist: tpl.name,
       who,
       started: new Date().toISOString(),
-      items: tpl.items.map((x) => ({ text: x.text, needPhoto: x.photo, done: false, photo: null })),
+      items: tpl.items.map((x) => ({
+        text: x.text,
+        needPhoto: x.photo,
+        done: false,
+        photo: null,
+        problem: false,
+        note: '',
+      })),
     };
     $('runTitle').textContent = tpl.name;
     $('runMeta').textContent = current.site + ' · ' + current.who;
@@ -577,8 +611,18 @@
     li.querySelector('.need-tag').hidden = !item.needPhoto;
     li.querySelector('[data-i18n="photo"]').textContent = t('photo');
     li.querySelector('[data-i18n="photoRequired"]').textContent = t('photoRequired');
-    fileInput.dataset.item = item.text;
-    fileInput.setAttribute('aria-label', t('photo') + ': ' + item.text);
+    [
+      [fileInput, 'photo'],
+      [li.querySelector('.act.note'), 'note'],
+      [li.querySelector('.act.problem'), 'problem'],
+    ].forEach(([node, label]) => {
+      node.dataset.item = item.text;
+      node.dataset.label = label;
+      nameControl(node);
+    });
+    li.querySelector('.act.note').textContent = t('note');
+    li.querySelector('[data-i18n="problem"]').textContent = t('problem');
+    bindRemark(li, item);
     checkbox.addEventListener('change', () => {
       item.done = checkbox.checked;
       showProgress();
@@ -606,6 +650,36 @@
     return li;
   }
 
+  // One text field per item: a plain note, or what is wrong once Problem is on.
+  function bindRemark(li, item) {
+    const noteButton = li.querySelector('.act.note');
+    const problemButton = li.querySelector('.act.problem');
+    const remark = li.querySelector('.remark');
+    const field = remark.querySelector('textarea');
+    const ask = remark.querySelector('.ask');
+    remark.querySelector('.item-name').textContent = ': ' + item.text;
+
+    function update(open) {
+      remark.hidden = !open;
+      noteButton.setAttribute('aria-expanded', String(open));
+      problemButton.setAttribute('aria-pressed', String(item.problem));
+      li.classList.toggle('has-problem', item.problem);
+      ask.dataset.i18n = item.problem ? 'problemAsk' : 'note';
+      ask.textContent = t(ask.dataset.i18n);
+      if (open) field.focus();
+    }
+    update(false);
+    // What is typed is never hidden, so a note can't be sent by accident.
+    noteButton.addEventListener('click', () => update(remark.hidden || item.problem || item.note !== ''));
+    problemButton.addEventListener('click', () => {
+      item.problem = !item.problem;
+      update(item.problem || item.note !== '');
+    });
+    field.addEventListener('input', () => {
+      item.note = field.value.trim();
+    });
+  }
+
   // Two taps instead of a blocking confirm() dialog.
   const cancelButton = $('cancel');
   let cancelArmed = false;
@@ -631,6 +705,12 @@
     const missing = current.items.find((it) => it.done && it.needPhoto && !it.photo);
     if (missing) {
       say(t('needPhoto') + missing.text, true);
+      return;
+    }
+    const unexplained = current.items.findIndex((it) => it.problem && !it.note && !it.photo);
+    if (unexplained >= 0) {
+      say(t('problemEmpty') + current.items[unexplained].text, true);
+      $('items').children[unexplained].querySelector('textarea').focus();
       return;
     }
     current.notes = $('notes').value.trim();
@@ -696,15 +776,59 @@
     );
   }
 
+  const problemCount = (n) => (n === 1 ? t('oneProblem') : t('manyProblems').replace('{n}', n));
+
+  // Checklists saved before 1.4.0 have neither problem nor note.
+  const problemsOf = (run) => run.items.filter((item) => item.problem);
+
+  function itemDetails(item) {
+    return [
+      item.note ? el('span', { className: 'item-note' }, item.note) : null,
+      item.photo ? el('img', { src: item.photo, alt: item.text }) : null,
+    ];
+  }
+
+  // How many problems the list opens with: enough to act on, without burying the checklists below.
+  const PROBLEMS_SHOWN = 5;
+  let everyProblem = false;
+
+  function renderProblems(runs) {
+    const found = runs.flatMap((run) => problemsOf(run).map((item) => ({ run, item })));
+    $('problemsCard').hidden = !found.length;
+    $('allProblems').hidden = everyProblem || found.length <= PROBLEMS_SHOWN;
+    $('allProblems').textContent = t('problemsAll').replace('{n}', found.length);
+    $('problems').replaceChildren(
+      ...(everyProblem ? found : found.slice(0, PROBLEMS_SHOWN)).map(({ run, item }) =>
+        el(
+          'li',
+          {},
+          el('b', {}, item.text),
+          ...itemDetails(item),
+          el(
+            'span',
+            { className: 'muted small' },
+            run.site + ' · ' + formatDate(run.finished) + ' · ' + t('by') + ' ' + run.who,
+          ),
+        ),
+      ),
+    );
+    return found.length;
+  }
+  $('allProblems').addEventListener('click', () => {
+    everyProblem = true;
+    renderManager();
+  });
+
   function runEntry(run) {
     const done = run.items.filter((i) => i.done).length;
     const complete = done === run.items.length;
-    const items = run.items.map((i) =>
+    const problems = problemsOf(run);
+    const items = [...problems, ...run.items.filter((item) => !item.problem)].map((item) =>
       resultRow(
-        i.text,
-        i.done,
-        i.photo ? el('br', {}) : null,
-        i.photo ? el('img', { src: i.photo, alt: i.text }) : null,
+        item.text,
+        item.done,
+        item.problem ? el('span', { className: 'badge alert' }, t('problem')) : null,
+        ...itemDetails(item),
       ),
     );
     return el(
@@ -714,7 +838,12 @@
         'div',
         { className: 'top' },
         el('span', {}, run.site + ' · ' + run.checklist),
-        el('span', { className: complete ? 'badge full' : 'badge' }, done + '/' + run.items.length),
+        el(
+          'span',
+          { className: 'badges' },
+          problems.length ? el('span', { className: 'badge alert' }, problemCount(problems.length)) : null,
+          el('span', { className: complete ? 'badge full' : 'badge' }, done + '/' + run.items.length),
+        ),
       ),
       el('div', { className: 'muted small' }, formatDate(run.finished) + ' · ' + t('by') + ' ' + run.who),
       el(
@@ -746,7 +875,13 @@
         started: day,
         finished: day,
         notes: '',
-        items: list.items.map((item, n) => ({ text: item.text, done: n < done, photo: null })),
+        items: list.items.map((item, n) => ({
+          text: item.text,
+          done: n < done,
+          photo: null,
+          problem: i === 1 && n === done,
+          note: i === 1 && n === done ? t('exampleProblem') : '',
+        })),
       };
     });
   }
@@ -796,7 +931,9 @@
           stat(t('stComplete'), rows.length ? Math.round((100 * full) / rows.length) + '%' : '–'),
           stat(t('stItems'), total ? Math.round((100 * done) / total) + '%' : '–'),
           stat(t('stSites'), new Set(rows.map((r) => r.site)).size),
+          stat(t('stProblems'), renderProblems(rows)),
         );
+        $('listTitle').hidden = $('problemsCard').hidden;
         $('list').replaceChildren(...(rows.length ? rows.map(runEntry) : [emptyRow(!runs.length)]));
         return rows;
       })
@@ -829,7 +966,20 @@
 
   $('csv').addEventListener('click', () => {
     renderManager().then((rows) => {
-      const lines = [['finished', 'site', 'checklist', 'crew', 'item', 'done', 'photo', 'notes'].join(',')];
+      const lines = [
+        [
+          'finished',
+          'site',
+          'checklist',
+          'crew',
+          'item',
+          'done',
+          'photo',
+          'notes',
+          'problem',
+          'item note',
+        ].join(','),
+      ];
       rows.forEach((r) =>
         r.items.forEach((i) =>
           lines.push(
@@ -842,6 +992,8 @@
               i.done ? 'yes' : 'no',
               i.photo ? 'yes' : 'no',
               r.notes,
+              i.problem ? 'yes' : 'no',
+              i.note,
             ]
               .map(csvCell)
               .join(','),
@@ -896,6 +1048,8 @@
         needPhoto: i.needPhoto === true,
         done: i.done === true,
         photo: isText(i.photo, MAX_PHOTO_CHARS) && PHOTO_RE.test(i.photo) ? i.photo : null,
+        problem: i.problem === true,
+        note: isText(i.note, MAX_FIELD) ? i.note : '',
       });
     }
     return {
