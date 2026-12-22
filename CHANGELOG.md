@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.5.0 (unreleased)
+
+- Crew: a box at the end of each checklist to sign with a finger, pen or mouse. Initials can be typed instead, so it also works from a keyboard.
+- Signing is optional. Put `*` in front of a checklist's name in Setup (or in the spreadsheet) to require it. A checklist whose name already started with `*` now asks for a signature.
+- Manager: the signature or initials show with each checklist. The CSV has two more columns at the end, `signed` and `initials`; backups keep the signature, still in format version 1.
+- Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the signatures, so update every phone.
+- The offline cache is renamed so installed copies update.
+
 ## 1.4.0 (unreleased)
 
 - Crew: every item has a Note and a Problem button. A problem needs a few words or a photo before the checklist can be submitted.
