@@ -892,3 +892,183 @@ summary {
   white-space: nowrap;
   border: 0;
 }
+
+/* One checklist on paper. Nothing of it shows on screen. */
+.report {
+  display: none;
+}
+@page {
+  margin: 16mm 16mm 18mm;
+  @bottom-left {
+    content: 'fieldcheck.sjnsols.com';
+    font:
+      9pt 'Schibsted Grotesk',
+      sans-serif;
+    color: #5a6762;
+  }
+  @bottom-right {
+    content: counter(page) ' / ' counter(pages);
+    font:
+      9pt 'Schibsted Grotesk',
+      sans-serif;
+    color: #5a6762;
+  }
+}
+@media print {
+  /* Always the light colours: paper is white, whatever the phone's theme. */
+  :root {
+    color-scheme: light;
+    --bg: #fff;
+    --surface: #e6eae5;
+    --ink: #1f2a26;
+    --muted: #5a6762;
+    --line: #c9d1cc;
+    --wire: #0e7c74;
+    --on-wire: #fff;
+  }
+  html {
+    color-scheme: light;
+  }
+  .bar {
+    position: static;
+  }
+  .status,
+  .printing > :not(.report) {
+    display: none;
+  }
+  .printing > .report {
+    display: block;
+    font-size: 10.5pt;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .report h1 {
+    font-size: 24pt;
+    margin: 0 0 14pt;
+  }
+  .report h2 {
+    font-size: 13pt;
+    margin: 20pt 0 6pt;
+    break-after: avoid;
+  }
+  .report p {
+    max-width: none;
+  }
+  .report .example {
+    display: inline-block;
+    border: 1.5pt dashed var(--muted);
+    border-radius: 4pt;
+    padding: 2pt 8pt;
+    margin: 0 0 12pt;
+    font-weight: 700;
+  }
+  .report dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8pt 20pt;
+    margin: 0 0 18pt;
+    padding: 10pt 0;
+    border: solid var(--line);
+    border-width: 1px 0;
+  }
+  .report dt {
+    color: var(--muted);
+    font-size: 9pt;
+  }
+  .report dd {
+    margin: 0;
+    font-weight: 700;
+  }
+  .report .score {
+    font-size: 20pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 6pt;
+  }
+  .report progress {
+    height: 7pt;
+  }
+  .report .lines {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .report .lines li {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 5.5em;
+    gap: 0 12pt;
+    padding: 5pt 0 5pt 20pt;
+    border-top: 1px solid var(--line);
+    break-inside: avoid;
+  }
+  .report .lines li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  /* Drawn with borders, so the boxes stay readable when a printer drops backgrounds. */
+  .report .lines li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 7pt;
+    width: 10pt;
+    height: 10pt;
+    border: 1.5pt solid var(--muted);
+    border-radius: 2pt;
+  }
+  .report .lines .yes::before {
+    border-color: var(--wire);
+  }
+  .report .lines .yes::after {
+    content: '';
+    position: absolute;
+    left: 3.6pt;
+    top: 8pt;
+    width: 3pt;
+    height: 6pt;
+    border: solid var(--wire);
+    border-width: 0 1.8pt 1.8pt 0;
+    transform: rotate(45deg);
+  }
+  .report .lines b {
+    grid-column: 3;
+    grid-row: 1;
+    font-weight: 500;
+    text-align: right;
+  }
+  .report .lines .no b {
+    font-weight: 800;
+  }
+  .report .which {
+    grid-column: 2;
+    grid-row: 1;
+    color: var(--muted);
+  }
+  .report .notes {
+    white-space: pre-line;
+    margin: 0;
+  }
+  .report .photos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14pt;
+  }
+  .report figure {
+    margin: 0;
+    break-inside: avoid;
+  }
+  .report figure img {
+    display: block;
+    width: 100%;
+    height: 150pt;
+    object-fit: contain;
+    object-position: left top;
+  }
+  .report figcaption {
+    margin-top: 4pt;
+    font-size: 9.5pt;
+  }
+}

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+- Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item, notes and photos.
+- The report is always dark text on white, in the language on screen, with page numbers where the browser supports them. The proposed file name gives the site, the checklist and the date.
+- Printing the example from the empty page adds a line that says it is one.
+- Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+- The offline cache is renamed so installed copies update.
+
 ## 1.5.0 (unreleased)
 
 - Crew: a box at the end of each checklist to sign with a finger, pen or mouse. Initials can be typed instead, so it also works from a keyboard.
