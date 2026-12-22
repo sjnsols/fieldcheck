@@ -9,6 +9,7 @@ Offline checklists for field crews: cleaning, facility, property and maintenance
 - **Import from a spreadsheet.** Load sites and checklists from an Excel (.xlsx) or CSV file, in English or French.
 - **Set up a crew with one link.** Setup copies a link that carries your sites and checklists. Opening it on a phone offers them; nothing changes without a yes.
 - **Manager view.** Filter by site and date, see completion rates, export CSV, and back up or move data with a JSON file.
+- **A report to print or send.** Each finished checklist prints or saves as a PDF from the browser's own print dialog, photos included, with nothing to install.
 - **Bilingual.** English and French.
 - **No server, no account.** Your checklists and photos never leave the device. (The demo site counts page views with Cloudflare Web Analytics, without cookies.)
 
@@ -64,6 +65,7 @@ Des listes de contrôle hors ligne pour les équipes terrain : entretien, gestio
 - **Importation à partir d'un tableur.** Chargez vos sites et vos listes à partir d'un fichier Excel (.xlsx) ou CSV, en français ou en anglais : une ligne par élément, avec les colonnes `site`, `liste`, `élément` et `photo` (oui ou non). Le point-virgule d'Excel en français fonctionne, et les accents sont conservés. Un exemple de fichier CSV se télécharge dans Réglages.
 - **Une équipe prête avec un seul lien.** Réglages copie un lien qui contient vos sites et vos listes. L'ouvrir sur un téléphone les propose; rien ne change sans un oui. Le contenu voyage après le `#` de l'adresse, que les navigateurs n'envoient jamais à un serveur; toute personne qui a le lien peut le lire. L'application sur l'écran d'accueil de l'iPhone garde ses propres données : ajoutez-la d'abord, puis collez le lien dans ses Réglages.
 - **Vue gestion.** Filtres par site et par date, taux de complétion, export CSV, sauvegarde JSON.
+- **Un rapport à imprimer ou à envoyer.** Chaque liste terminée s'imprime ou s'enregistre en PDF avec la fenêtre d'impression du navigateur, photos comprises, sans rien installer.
 - **Bilingue.** Français et anglais.
 - **Aucun serveur, aucun compte.** Vos listes et vos photos ne quittent jamais l'appareil. (Le site de démonstration compte les pages vues avec Cloudflare Web Analytics, sans témoins.)
 

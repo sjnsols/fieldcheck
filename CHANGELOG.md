@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0 (unreleased)
+
+- Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item, notes and photos.
+- The report is always dark text on white, in the language on screen, with page numbers where the browser supports them. The proposed file name gives the site, the checklist and the date.
+- Printing the example from the empty page adds a line that says it is one.
+- Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+
 ## 1.3.0 (2026-12-22)
 
 - A first visit explains the app: what it does, a working example (tick an item on the phone, the manager's record follows) and the three steps. People who already use it don't see it; "How it works" in the footer brings it back.

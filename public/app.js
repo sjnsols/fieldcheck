@@ -106,6 +106,14 @@
       stSites: 'Sites visited',
       by: 'by',
       none: 'Nothing yet for these filters.',
+      print: 'Print or save as PDF',
+      reportSite: 'Site',
+      reportWho: 'Filled in by',
+      reportStarted: 'Started',
+      reportFinished: 'Finished',
+      reportItems: 'Items',
+      reportPhotos: 'Photos',
+      reportExample: 'Example with made-up data',
       needPhoto: 'This item needs a photo: ',
       imported: 'Imported: ',
       skipped: ' (skipped, not valid: ',
@@ -227,6 +235,14 @@
       stSites: 'Sites visités',
       by: 'par',
       none: 'Rien pour ces filtres.',
+      print: 'Imprimer ou enregistrer en PDF',
+      reportSite: 'Site',
+      reportWho: 'Rempli par',
+      reportStarted: 'Début',
+      reportFinished: 'Fin',
+      reportItems: 'Éléments',
+      reportPhotos: 'Photos',
+      reportExample: 'Exemple avec des données fictives',
       needPhoto: 'Cet élément exige une photo : ',
       imported: 'Importé : ',
       skipped: ' (ignorés, non valides : ',
@@ -724,7 +740,111 @@
         el('ul', { className: 'results' }, ...items),
         run.notes ? el('p', {}, run.notes) : null,
       ),
+      printButton(run),
     );
+  }
+
+  /* ---------- one checklist on paper, or as a PDF: the browser's own print dialog does both ---------- */
+
+  function printButton(run) {
+    const button = el('button', { type: 'button', className: 'link small' }, t('print'));
+    button.addEventListener('click', () => printReport(run));
+    return button;
+  }
+
+  function reportFact(label, value) {
+    return el('div', {}, el('dt', {}, label), el('dd', {}, value));
+  }
+
+  function renderReport(run) {
+    const done = run.items.filter((item) => item.done).length;
+    const photos = run.items.filter((item) => item.photo);
+    const photoName = (item) => t('photo') + ' ' + (photos.indexOf(item) + 1);
+    const bar = el('progress', { max: run.items.length, value: done });
+    bar.setAttribute('aria-hidden', 'true');
+    $('report').replaceChildren(
+      exampleOn ? el('p', { className: 'example' }, t('reportExample')) : '',
+      el('h1', {}, run.checklist),
+      el(
+        'dl',
+        {},
+        reportFact(t('reportSite'), run.site),
+        reportFact(t('reportWho'), run.who),
+        reportFact(t('reportStarted'), formatDate(run.started)),
+        reportFact(t('reportFinished'), formatDate(run.finished)),
+      ),
+      el('p', { className: 'score' }, countText(done, run.items.length)),
+      bar,
+      el('h2', {}, t('reportItems')),
+      el(
+        'ol',
+        { className: 'lines' },
+        ...run.items.map((item) =>
+          el(
+            'li',
+            { className: item.done ? 'yes' : 'no' },
+            el('span', { className: 'what' }, item.text),
+            ' ',
+            item.photo ? el('span', { className: 'which' }, photoName(item)) : '',
+            ' ',
+            el('b', {}, t(item.done ? 'isDone' : 'isNotDone')),
+          ),
+        ),
+      ),
+      ...(run.notes ? [el('h2', {}, t('notes')), el('p', { className: 'notes' }, run.notes)] : []),
+      ...(photos.length
+        ? [
+            el('h2', {}, t('reportPhotos')),
+            el(
+              'div',
+              { className: 'photos' },
+              ...photos.map((item) =>
+                el(
+                  'figure',
+                  {},
+                  el('img', { src: item.photo, alt: '' }),
+                  el('figcaption', {}, photoName(item) + ': ' + item.text),
+                ),
+              ),
+            ),
+          ]
+        : []),
+    );
+  }
+
+  // Browsers propose the page title as the PDF's name, so it says which checklist this is.
+  function reportName(run) {
+    const day = new Date(run.finished).toLocaleDateString('en-CA');
+    return [run.site, run.checklist, day]
+      .map((part) =>
+        part
+          .replace(/[\\/:*?"<>|\s]+/g, ' ')
+          .trim()
+          .slice(0, 60),
+      )
+      .join(' - ');
+  }
+
+  const pageTitle = document.title;
+
+  function clearReport() {
+    document.title = pageTitle;
+    document.body.classList.remove('printing');
+    $('report').replaceChildren();
+    ['pointerdown', 'keydown'].forEach((type) => window.removeEventListener(type, clearReport, true));
+  }
+
+  function printReport(run) {
+    renderReport(run);
+    document.title = reportName(run);
+    document.body.classList.add('printing');
+    const pictures = Array.from($('report').querySelectorAll('img'));
+    // Printing before the photos are decoded leaves blanks. One that can't be read must not stop the rest.
+    Promise.allSettled(pictures.map((img) => img.decode())).then(() => {
+      window.print();
+      // Some phones build the preview after print() returns, so the report stays until the next touch or key.
+      ['pointerdown', 'keydown'].forEach((type) => window.addEventListener(type, clearReport, true));
+    });
   }
 
   // Made-up checklists for the empty page. They are never stored or exported.
