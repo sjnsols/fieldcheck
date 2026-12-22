@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.3.0 (2026-12-22)
+
+- A first visit explains the app: what it does, a working example (tick an item on the phone, the manager's record follows) and the three steps. People who already use it don't see it; "How it works" in the footer brings it back.
+- Set up a whole crew with one link: Setup copies a link that carries the sites and checklists after the "#", so they never reach a server. The phone that opens it asks before replacing anything. The link can also be pasted in Setup, for the iPhone home-screen app, which keeps its own data.
+- Setup shows what the crew will see while you type, and the expected spreadsheet columns.
+- Excel files (.xlsx) import directly, as well as CSV.
+- Crew: a progress bar while filling a checklist, and a button to see the saved record.
+- Manager: an example when there is nothing yet, labelled as an example and never stored, and a line on how to bring in another phone's checklists.
+- New look, matching sjnsols.com, with larger rows to tap. Messages appear at the bottom of the screen.
+- Fixed: an update could store old styles from the browser's own cache; very long names no longer overflow on phones.
+- Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+
 ## 1.2.1 (2026-12-14)
 
 - The demo site has a robots.txt and a sitemap so search engines can find it, and a footer link to SJN Solutions (EN/FR).

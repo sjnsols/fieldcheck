@@ -11,6 +11,63 @@
 
   const I18N = {
     en: {
+      introTitle: "Your paper checklists, on your crew's phones",
+      introLead:
+        'Your crew ticks items and takes photos on site, even with no signal. You see what was done, where and by whom. Free, no account.',
+      goSetup: 'Set up my checklists',
+      goStart: 'Try a sample checklist',
+      demoTitle: "Tick an item. The manager's side follows.",
+      demoCrew: "On the crew's phone",
+      demoManager: 'What the manager sees',
+      demoWho: 'by Alex, just now',
+      countDone: '{n} of {t} done',
+      isDone: 'Done',
+      isNotDone: 'Not done',
+      step1: 'Write your lists once',
+      step1p: 'Type your sites and checklists, or import them from Excel.',
+      step2: 'Send one link to the crew',
+      step2p: 'Opening it sets up their phone. They can add FieldCheck to the home screen like an app.',
+      step3: "Collect what's done",
+      step3p:
+        "Each phone keeps its own checklists. The crew exports a file, you import it and see everyone's work together.",
+      hideIntro: 'Got it, hide this',
+      showIntro: 'How it works',
+      seeRecord: 'See it in Manager',
+      photoAgain: 'Retake',
+      mgrHelp:
+        "Everything finished on this device. To add another phone's checklists, export a backup there and import it here.",
+      exportHelp: 'CSV opens in Excel. A backup keeps the photos and moves checklists to another device.',
+      emptyAll: 'No checklist finished on this device yet. They appear here as soon as one is submitted.',
+      showExample: 'Show me an example',
+      exampleNote: 'These are made-up checklists, to show what this page looks like.',
+      hideExample: 'Hide the example',
+      setupLead:
+        'Type them below, or import them from Excel. The sample ones are there to show how: replace them with yours.',
+      sitesHelp: 'One site per line.',
+      previewTitle: 'What your crew will see',
+      previewEmpty: 'Add a name, then at least one item under it.',
+      importTitle: 'Import from Excel or CSV',
+      shareTitle: "Set up the crew's phones",
+      shareHelp:
+        'Send this link by text or email. Opening it on a phone offers your saved sites and checklists. They travel inside the link itself: FieldCheck has no server. If nothing appears, close the page and open the link again.',
+      share: 'Copy the setup link',
+      shared: 'Link copied. Send it to your crew.',
+      shareUnsaved: 'Save your changes first, then copy the link.',
+      shareTooLong:
+        'Your setup is too long for a link. Import the same Excel or CSV file on each phone instead.',
+      shareManual: 'Copy this link: ',
+      installHelp:
+        'To open FieldCheck like an app: on iPhone, Share, then Add to Home Screen. On Android, the browser menu, then Add to home screen. The iPhone app keeps its own data, so add it first, then paste the link in its Setup.',
+      pasteLink: 'Received a setup link? Paste it here',
+      pasteUse: 'Open it',
+      offer:
+        'This link brings a setup: {what}. Using it replaces the sites and checklists on this device. Finished checklists are kept.',
+      offerYes: 'Use this setup',
+      offerNo: 'No, keep mine',
+      offerDone: 'Setup saved. Pick a site and begin.',
+      offerNext: 'Setup saved. It will be there for your next checklist.',
+      pasteUnsaved: 'Save your changes first, then open the link.',
+      offerBad: 'This setup link is incomplete. Ask for it again.',
       tabCrew: 'Crew',
       tabManager: 'Manager',
       tabSetup: 'Setup',
@@ -36,7 +93,7 @@
       importJson: 'Import backup',
       setupTitle: 'Sites and checklists',
       setupHelp:
-        'One site per line. A checklist is a name on the first line, then one item per line. Separate checklists with a blank line. Start an item with * to require a photo.',
+        "First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo.",
       sites: 'Sites',
       checklists: 'Checklists',
       save: 'Save',
@@ -56,10 +113,10 @@
       noSetup: 'Add at least one site and one checklist in Setup first.',
       storageError: 'This browser blocked local storage, so checklists cannot be saved here.',
       photoError: 'That photo could not be read. Try another one.',
-      importCsv: 'Import a CSV file',
+      importCsv: 'Import an Excel or CSV file',
       sampleCsv: 'Download a sample CSV',
       csvHelp:
-        'Or import them from a spreadsheet: one row per checklist item, with the columns site, checklist, item and photo (yes or no). Commas or semicolons both work. The import fills the boxes below; check them, then Save.',
+        'One row per checklist item, with these columns. The import fills the boxes above; check them, then Save.',
       csvLoaded: 'Loaded from the file: {what}. Check them, then Save.',
       csvAnd: ' and ',
       oneSite: '1 site',
@@ -70,9 +127,68 @@
         'That file needs a header row with the columns site, checklist and item. The sample CSV shows the layout.',
       csvEmpty: 'No sites or checklist items were found in that file.',
       csvTooBig: 'That file is too large (1 MB or 5,000 rows at most).',
-      csvUnreadable: 'That file could not be read.',
+      csvUnreadable: 'That file could not be read. Save it as .xlsx or CSV and try again.',
     },
     fr: {
+      introTitle: 'Vos listes papier, sur le téléphone de vos équipes',
+      introLead:
+        'Votre équipe coche les éléments et prend des photos sur place, même sans réseau. Vous voyez ce qui a été fait, où et par qui. Gratuit, sans compte.',
+      goSetup: 'Préparer mes listes',
+      goStart: 'Essayer une liste',
+      demoTitle: 'Cochez un élément. Le côté gestion suit.',
+      demoCrew: "Sur le téléphone de l'équipe",
+      demoManager: 'Ce que voit la gestion',
+      demoWho: "par Alex, à l'instant",
+      countDone: '{n} sur {t} faits',
+      isDone: 'Fait',
+      isNotDone: 'Pas fait',
+      step1: 'Écrivez vos listes une fois',
+      step1p: 'Tapez vos sites et vos listes, ou importez-les depuis Excel.',
+      step2: "Envoyez un seul lien à l'équipe",
+      step2p:
+        "L'ouvrir prépare leur téléphone. Ils peuvent ajouter FieldCheck à l'écran d'accueil, comme une application.",
+      step3: 'Récoltez ce qui est fait',
+      step3p:
+        "Chaque téléphone garde ses propres listes. L'équipe exporte un fichier, vous l'importez et voyez le travail de tous au même endroit.",
+      hideIntro: 'Compris, masquer',
+      showIntro: 'Comment ça marche',
+      seeRecord: 'Voir dans Gestion',
+      photoAgain: 'Reprendre',
+      mgrHelp:
+        "Tout ce qui a été terminé sur cet appareil. Pour ajouter les listes d'un autre téléphone, exportez-y une sauvegarde et importez-la ici.",
+      exportHelp:
+        "Le CSV s'ouvre dans Excel. Une sauvegarde garde les photos et transfère les listes vers un autre appareil.",
+      emptyAll: "Aucune liste terminée sur cet appareil pour l'instant. Elles apparaissent ici dès l'envoi.",
+      showExample: 'Voir un exemple',
+      exampleNote: 'Ces listes sont fictives. Elles montrent à quoi ressemble cette page.',
+      hideExample: "Masquer l'exemple",
+      setupLead:
+        'Tapez-les ci-dessous ou importez-les depuis Excel. Les exemples montrent comment faire : remplacez-les par les vôtres.',
+      sitesHelp: 'Un site par ligne.',
+      previewTitle: 'Ce que verra votre équipe',
+      previewEmpty: 'Ajoutez un nom, puis au moins un élément en dessous.',
+      importTitle: "Importer d'Excel ou d'un CSV",
+      shareTitle: "Préparer les téléphones de l'équipe",
+      shareHelp:
+        "Envoyez ce lien par texto ou par courriel. L'ouvrir sur un téléphone propose vos sites et vos listes enregistrés. Ils voyagent dans le lien lui-même : FieldCheck n'a pas de serveur. Si rien n'apparaît, fermez la page et ouvrez le lien de nouveau.",
+      share: 'Copier le lien de configuration',
+      shared: 'Lien copié. Envoyez-le à votre équipe.',
+      shareUnsaved: "Enregistrez d'abord vos changements, puis copiez le lien.",
+      shareTooLong:
+        'Votre configuration est trop longue pour un lien. Importez plutôt le même fichier Excel ou CSV sur chaque téléphone.',
+      shareManual: 'Copiez ce lien : ',
+      installHelp:
+        "Pour ouvrir FieldCheck comme une application : sur iPhone, Partager, puis Sur l'écran d'accueil. Sur Android, le menu du navigateur, puis Ajouter à l'écran d'accueil. L'application sur iPhone garde ses propres données : ajoutez-la d'abord, puis collez le lien dans ses Réglages.",
+      pasteLink: 'Vous avez reçu un lien de configuration? Collez-le ici',
+      pasteUse: 'Ouvrir',
+      offer:
+        "Ce lien apporte une configuration : {what}. L'utiliser remplace les sites et les listes de cet appareil. Les listes terminées sont conservées.",
+      offerYes: 'Utiliser cette configuration',
+      offerNo: 'Non, garder la mienne',
+      offerDone: 'Configuration enregistrée. Choisissez un site et commencez.',
+      offerNext: 'Configuration enregistrée. Elle servira pour votre prochaine liste.',
+      pasteUnsaved: "Enregistrez d'abord vos changements, puis ouvrez le lien.",
+      offerBad: 'Ce lien de configuration est incomplet. Demandez-le de nouveau.',
       tabCrew: 'Équipe',
       tabManager: 'Gestion',
       tabSetup: 'Réglages',
@@ -98,7 +214,7 @@
       importJson: 'Importer une sauvegarde',
       setupTitle: 'Sites et listes',
       setupHelp:
-        'Un site par ligne. Une liste commence par son nom sur la première ligne, puis un élément par ligne. Séparez les listes par une ligne vide. Commencez un élément par * pour exiger une photo.',
+        'Première ligne : le nom de la liste. Ensuite, un élément par ligne. Laissez une ligne vide avant la liste suivante. Commencez un élément par * pour exiger une photo.',
       sites: 'Sites',
       checklists: 'Listes',
       save: 'Enregistrer',
@@ -119,10 +235,10 @@
       storageError:
         'Ce navigateur bloque le stockage local : les listes ne peuvent pas être enregistrées ici.',
       photoError: 'Cette photo ne peut pas être lue. Essayez-en une autre.',
-      importCsv: 'Importer un fichier CSV',
+      importCsv: 'Importer un fichier Excel ou CSV',
       sampleCsv: 'Télécharger un exemple de fichier CSV',
       csvHelp:
-        "Vous pouvez aussi les importer à partir d'un tableur : une ligne par élément de liste, avec les colonnes site, liste, élément et photo (oui ou non). La virgule et le point-virgule fonctionnent tous les deux. L'importation remplit les champs ci-dessous; vérifiez-les, puis enregistrez.",
+        "Une ligne par élément de liste, avec ces colonnes. L'importation remplit les champs ci-dessus; vérifiez-les, puis enregistrez.",
       csvLoaded: 'Contenu du fichier : {what}. Vérifiez, puis enregistrez.',
       csvAnd: ' et ',
       oneSite: '1 site',
@@ -133,7 +249,7 @@
         "Ce fichier doit avoir une ligne d'en-tête avec les colonnes site, liste et élément. L'exemple de fichier CSV montre le format attendu.",
       csvEmpty: "Aucun site ni élément de liste n'a été trouvé dans ce fichier.",
       csvTooBig: 'Ce fichier est trop volumineux (1 Mo ou 5\u00a0000 lignes au maximum).',
-      csvUnreadable: 'Ce fichier ne peut pas être lu.',
+      csvUnreadable: 'Ce fichier ne peut pas être lu. Enregistrez-le en .xlsx ou en CSV et réessayez.',
     },
   };
 
@@ -262,6 +378,11 @@
       input.setAttribute('aria-label', t('photo') + ': ' + input.dataset.item);
     });
     disarmCancel();
+    renderDemo();
+    renderLayout();
+    renderPreview();
+    if (current) showProgress();
+    if (offered) showOffer();
     renderManager();
   }
 
@@ -281,10 +402,12 @@
       $(x.getAttribute('aria-controls')).hidden = !selected;
     });
     if (focus) tab.focus();
+    window.scrollTo(0, 0);
     if (tab.dataset.view === 'manager') renderManager();
     if (tab.dataset.view === 'setup') {
       $('sitesTxt').value = sites().join('\n');
       $('tplTxt').value = store.get('tpl', defaults.tpl);
+      renderPreview();
     }
   }
 
@@ -323,14 +446,93 @@
     $('who').value = store.get('who', '');
   }
 
+  /* ---------- first visit: what the app does, shown with a working example ---------- */
+
+  // Small DOM helper: builds elements from text only, never from HTML strings.
+  function el(tag, props, ...children) {
+    const node = document.createElement(tag);
+    Object.assign(node, props);
+    children.filter((c) => c != null).forEach((c) => node.append(c));
+    return node;
+  }
+
+  const countText = (n, total) => t('countDone').replace('{n}', n).replace('{t}', total);
+
+  // Which items of the example are ticked; one is, so both sides show something at once.
+  const demoDone = [true, false, false, false];
+
+  function renderDemo() {
+    const example = parseTemplates(DEFAULTS[lang].tpl)[0];
+    $('demoItems').replaceChildren(
+      ...example.items.map((item, i) => {
+        const box = el('input', { type: 'checkbox', checked: demoDone[i] });
+        box.addEventListener('change', () => {
+          demoDone[i] = box.checked;
+          renderDemoRecord(example);
+        });
+        return el('li', {}, el('label', { className: 'check' }, box, el('span', {}, item.text)));
+      }),
+    );
+    renderDemoRecord(example);
+  }
+
+  function renderDemoRecord(example) {
+    $('demoCount').textContent = countText(demoDone.filter(Boolean).length, demoDone.length);
+    $('demoMeta').textContent =
+      DEFAULTS[lang].sites.split('\n')[0] + ' · ' + example.name + ' · ' + t('demoWho');
+    $('demoRecord').replaceChildren(...example.items.map((item, i) => resultRow(item.text, demoDone[i])));
+  }
+
+  // "Done" and "Not done" are words for screen readers; the box next to them is drawn by the stylesheet.
+  function resultRow(text, done, ...more) {
+    const state = el('span', { className: 'vh' }, t(done ? 'isDone' : 'isNotDone') + ': ');
+    return el('li', { className: done ? 'yes' : 'no' }, state, text, ...more);
+  }
+
+  function showIntro(show) {
+    $('intro').hidden = !show;
+    $('showIntro').hidden = show;
+  }
+
+  // People who already use the app don't need the introduction.
+  const isNew = () => ['who', 'sites', 'intro'].every((key) => store.get(key, null) === null);
+
+  $('hideIntro').addEventListener('click', () => {
+    store.set('intro', 'hidden');
+    showIntro(false);
+    $('site').focus();
+  });
+  $('showIntro').addEventListener('click', () => {
+    if (current) return;
+    selectTab(tabs[0], false);
+    showIntro(true);
+    window.scrollTo(0, 0);
+  });
+  $('goSetup').addEventListener('click', () => {
+    selectTab(tabs[2], true);
+    window.scrollTo(0, 0);
+  });
+  $('goStart').addEventListener('click', () => {
+    $('start').scrollIntoView({ block: 'center' });
+    $('who').focus({ preventScroll: true });
+  });
+
   /* ---------- crew flow ---------- */
 
   let current = null;
+
+  function showProgress() {
+    const done = current.items.filter((item) => item.done).length;
+    $('bar').max = current.items.length;
+    $('bar').value = done;
+    $('count').textContent = countText(done, current.items.length);
+  }
 
   function showStart() {
     current = null;
     $('run').hidden = true;
     $('start').hidden = false;
+    $('showIntro').hidden = false;
   }
 
   $('start').addEventListener('submit', (e) => {
@@ -357,6 +559,10 @@
     $('start').hidden = true;
     $('run').hidden = false;
     $('done').hidden = true;
+    showIntro(false);
+    $('showIntro').hidden = true;
+    showProgress();
+    window.scrollTo(0, 0);
     $('runTitle').focus();
   });
 
@@ -375,6 +581,7 @@
     fileInput.setAttribute('aria-label', t('photo') + ': ' + item.text);
     checkbox.addEventListener('change', () => {
       item.done = checkbox.checked;
+      showProgress();
     });
     fileInput.addEventListener('change', () => {
       const file = fileInput.files[0];
@@ -390,6 +597,9 @@
           }
           img.src = url;
           img.alt = item.text;
+          const label = li.querySelector('.photo span');
+          label.dataset.i18n = 'photoAgain';
+          label.textContent = t('photoAgain');
         })
         .catch(() => say(t('photoError'), true));
     });
@@ -428,7 +638,9 @@
     putRun(current)
       .then(() => {
         showStart();
+        store.set('intro', 'hidden');
         $('done').hidden = false;
+        window.scrollTo(0, 0);
       })
       .catch(() => say(t('storageError'), true));
   });
@@ -475,14 +687,6 @@
       timeStyle: 'short',
     });
 
-  // Small DOM helper: builds elements from text only, never from HTML strings.
-  function el(tag, props, ...children) {
-    const node = document.createElement(tag);
-    Object.assign(node, props);
-    children.filter((c) => c != null).forEach((c) => node.append(c));
-    return node;
-  }
-
   function stat(label, value) {
     return el(
       'div',
@@ -496,10 +700,9 @@
     const done = run.items.filter((i) => i.done).length;
     const complete = done === run.items.length;
     const items = run.items.map((i) =>
-      el(
-        'li',
-        {},
-        (i.done ? '✅ ' : '⬜ ') + i.text,
+      resultRow(
+        i.text,
+        i.done,
         i.photo ? el('br', {}) : null,
         i.photo ? el('img', { src: i.photo, alt: i.text }) : null,
       ),
@@ -518,15 +721,63 @@
         'details',
         {},
         el('summary', { className: 'small' }, t('checklist')),
-        el('ul', {}, ...items),
+        el('ul', { className: 'results' }, ...items),
         run.notes ? el('p', {}, run.notes) : null,
       ),
     );
   }
 
+  // Made-up checklists for the empty page. They are never stored or exported.
+  let exampleOn = false;
+
+  function exampleRuns() {
+    const sample = DEFAULTS[lang];
+    const places = sample.sites.split('\n');
+    const lists = parseTemplates(sample.tpl);
+    const people = ['Alex', 'Sam', 'Alex', 'Jo'];
+    return [4, 3, 4, 2].map((done, i) => {
+      const list = lists[i % lists.length];
+      const day = new Date(Date.now() - i * 86400000).toISOString();
+      return {
+        id: 'example-' + i,
+        site: places[i % places.length],
+        checklist: list.name,
+        who: people[i],
+        started: day,
+        finished: day,
+        notes: '',
+        items: list.items.map((item, n) => ({ text: item.text, done: n < done, photo: null })),
+      };
+    });
+  }
+
+  function emptyRow(noneAtAll) {
+    if (!noneAtAll) return el('li', { className: 'muted' }, t('none'));
+    const button = el('button', { type: 'button', className: 'ghost' }, t('showExample'));
+    button.addEventListener('click', () => {
+      exampleOn = true;
+      renderManager();
+    });
+    return el('li', { className: 'empty' }, el('p', {}, t('emptyAll')), button);
+  }
+
+  $('hideExample').addEventListener('click', () => {
+    exampleOn = false;
+    renderManager();
+  });
+  $('seeRecord').addEventListener('click', () => {
+    selectTab(tabs[1], true);
+    window.scrollTo(0, 0);
+  });
+
   function renderManager() {
     return allRuns()
-      .then((runs) => {
+      .then((stored) => {
+        // Real checklists always replace the example.
+        if (stored.length) exampleOn = false;
+        const runs = exampleOn ? exampleRuns() : stored;
+        $('exampleNote').hidden = !exampleOn;
+        $('csv').disabled = !stored.length;
         const keep = $('fSite').value;
         fillSelect($('fSite'), Array.from(new Set(runs.map((r) => r.site))).sort(), true);
         $('fSite').value = keep;
@@ -546,9 +797,7 @@
           stat(t('stItems'), total ? Math.round((100 * done) / total) + '%' : '–'),
           stat(t('stSites'), new Set(rows.map((r) => r.site)).size),
         );
-        $('list').replaceChildren(
-          ...(rows.length ? rows.map(runEntry) : [el('li', { className: 'muted' }, t('none'))]),
-        );
+        $('list').replaceChildren(...(rows.length ? rows.map(runEntry) : [emptyRow(!runs.length)]));
         return rows;
       })
       .catch(() => {
@@ -705,13 +954,185 @@
     store.set('sites', $('sitesTxt').value.trim() || defaults.sites);
     store.set('tpl', $('tplTxt').value.trim() || defaults.tpl);
     refreshPickers();
+    store.set('intro', 'hidden');
+    showIntro(false);
     $('saveSetup').textContent = t('savedSetup');
     setTimeout(() => {
       $('saveSetup').textContent = t('save');
     }, 1500);
   });
 
-  /* ---------- setup: import sites and checklists from a CSV file ---------- */
+  // The boxes are plain text, so show what they mean while people type.
+  function renderPreview() {
+    const places = $('sitesTxt')
+      .value.split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean);
+    const lists = parseTemplates($('tplTxt').value);
+    $('previewSites').textContent = places.join(' · ');
+    $('preview').replaceChildren(
+      ...(lists.length
+        ? lists.map((list) =>
+            el(
+              'section',
+              {},
+              el('h2', {}, list.name),
+              el(
+                'ul',
+                { className: 'results' },
+                ...list.items.map((item) =>
+                  el(
+                    'li',
+                    { className: 'no' },
+                    item.text,
+                    item.photo
+                      ? el('span', { className: 'need-tag' }, ' (' + t('photoRequired') + ')')
+                      : null,
+                  ),
+                ),
+              ),
+            ),
+          )
+        : [el('p', { className: 'muted' }, t('previewEmpty'))]),
+    );
+  }
+  $('sitesTxt').addEventListener('input', renderPreview);
+  $('tplTxt').addEventListener('input', renderPreview);
+
+  // The expected columns, shown as the small sheet they come from.
+  function sampleRows() {
+    const fr = lang === 'fr';
+    const yesNo = fr ? ['non', 'oui'] : ['no', 'yes'];
+    const rows = [fr ? ['site', 'liste', 'élément', 'photo'] : ['site', 'checklist', 'item', 'photo']];
+    DEFAULTS[lang].sites.split('\n').forEach((site) => rows.push([site, '', '', '']));
+    parseTemplates(DEFAULTS[lang].tpl).forEach((tpl) =>
+      tpl.items.forEach((item) => rows.push(['', tpl.name, item.text, yesNo[Number(item.photo)]])),
+    );
+    return rows;
+  }
+
+  function renderLayout() {
+    const [header, ...rows] = sampleRows();
+    const shown = [rows[0], rows[1], rows[3], rows[5]];
+    $('layout').replaceChildren(
+      el('thead', {}, el('tr', {}, ...header.map((name) => el('th', { scope: 'col' }, name)))),
+      el('tbody', {}, ...shown.map((row) => el('tr', {}, ...row.map((cell) => el('td', {}, cell))))),
+    );
+  }
+
+  /* ---------- setup link: the sites and checklists travel in the part after "#" ---------- */
+
+  // Browsers never send that part to a server, so the setup stays between the people who have the link.
+  const MAX_LINK_TEXT = 6000;
+
+  function encodeSetup(setup) {
+    const bytes = new TextEncoder().encode(JSON.stringify(setup));
+    return btoa(String.fromCharCode(...bytes))
+      .replace(/\+/g, '-')
+      .replace(/\//g, '_')
+      .replace(/=+$/, '');
+  }
+
+  // Returns the setup in a link, or null when it isn't a whole, valid one.
+  function decodeSetup(code) {
+    try {
+      const binary = atob(code.replace(/-/g, '+').replace(/_/g, '/'));
+      const setup = JSON.parse(new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0))));
+      const valid = [setup.sites, setup.tpl].every((x) => typeof x === 'string' && x.length <= MAX_LINK_TEXT);
+      return valid && setup.sites.trim() && parseTemplates(setup.tpl).length ? setup : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const savedSetup = () => ({
+    sites: store.get('sites', defaults.sites),
+    tpl: store.get('tpl', defaults.tpl),
+  });
+
+  function hasUnsavedSetup() {
+    const { sites: savedSites, tpl } = savedSetup();
+    return $('sitesTxt').value.trim() !== savedSites.trim() || $('tplTxt').value.trim() !== tpl.trim();
+  }
+
+  $('share').addEventListener('click', () => {
+    const setup = savedSetup();
+    if (hasUnsavedSetup()) {
+      say(t('shareUnsaved'), true);
+      return;
+    }
+    if (setup.sites.length + setup.tpl.length > MAX_LINK_TEXT) {
+      say(t('shareTooLong'), true);
+      return;
+    }
+    const link = location.origin + location.pathname + '#setup=' + encodeSetup(setup);
+    const byHand = () => say(t('shareManual') + link);
+    if (!navigator.clipboard) byHand();
+    else navigator.clipboard.writeText(link).then(() => say(t('shared')), byHand);
+  });
+
+  let offered = null;
+
+  function showOffer() {
+    const siteCount = offered.sites.split('\n').filter((line) => line.trim()).length;
+    $('offerText').textContent = t('offer').replace(
+      '{what}',
+      loadedSummary(siteCount, parseTemplates(offered.tpl).length),
+    );
+    $('offer').hidden = false;
+  }
+
+  function closeOffer() {
+    offered = null;
+    $('offer').hidden = true;
+  }
+
+  function readSetupLink() {
+    if (!location.hash.startsWith('#setup=')) return;
+    const hash = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    offerSetup(hash);
+  }
+
+  // Nothing changes until the person says yes: a link can come from anyone.
+  function offerSetup(link) {
+    const match = /#setup=([\w-]+)/.exec(link);
+    offered = match && decodeSetup(match[1]);
+    if (!offered) {
+      say(t('offerBad'), true);
+      return;
+    }
+    selectTab(tabs[0], false);
+    showIntro(false);
+    showOffer();
+    window.scrollTo(0, 0);
+    $('offerYes').focus();
+  }
+  window.addEventListener('hashchange', readSetupLink);
+
+  $('paste').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (hasUnsavedSetup()) {
+      say(t('pasteUnsaved'), true);
+      return;
+    }
+    const link = $('pasted').value;
+    $('pasted').value = '';
+    offerSetup(link);
+  });
+
+  $('offerYes').addEventListener('click', () => {
+    store.set('sites', offered.sites.trim());
+    store.set('tpl', offered.tpl.trim());
+    store.set('intro', 'hidden');
+    closeOffer();
+    refreshPickers();
+    say(t(current ? 'offerNext' : 'offerDone'));
+    if (!current) $('site').focus();
+  });
+  $('offerNo').addEventListener('click', closeOffer);
+
+  /* ---------- setup: import sites and checklists from an Excel or CSV file ---------- */
 
   // One row per checklist item. A row with only a site adds a site, and a blank
   // checklist cell continues the checklist above (as in a sheet with merged cells).
@@ -785,6 +1206,21 @@
     return rows;
   }
 
+  // Excel files are zip archives. Their reader loads only when one is picked; the offline cache has it.
+  async function readRows(buffer) {
+    const bytes = new Uint8Array(buffer);
+    const { isZip, isOldExcel, readWorkbook } = await import('./xlsx.js');
+    if (isOldExcel(bytes)) throw new Error('old-excel');
+    if (!isZip(bytes)) {
+      const text = decodeCsv(buffer);
+      return parseCsv(text, guessDelimiter(text));
+    }
+    const sheets = await readWorkbook(bytes);
+    // The first sheet with the right columns, or the first one so the message can say what is missing.
+    const fits = sheets.find((sheet) => setupFromRows(sheet.records));
+    return (fits || sheets[0] || { records: [] }).records;
+  }
+
   // Turns parsed rows into sites and checklists, or null when the header names no known column.
   function setupFromRows(rows) {
     const header = (rows[0] || []).map(fold);
@@ -840,10 +1276,10 @@
       say(t('csvTooBig'), true);
       return;
     }
-    file.arrayBuffer().then(
-      (buffer) => {
-        const text = decodeCsv(buffer);
-        const rows = parseCsv(text, guessDelimiter(text));
+    file
+      .arrayBuffer()
+      .then(async (buffer) => {
+        const rows = await readRows(buffer);
         if (rows.length > MAX_CSV_ROWS + 1) {
           say(t('csvTooBig'), true);
           return;
@@ -864,23 +1300,16 @@
             '\n\n',
           );
         }
+        renderPreview();
         say(t('csvLoaded').replace('{what}', loadedSummary(setup.sites.length, setup.lists.size)));
-      },
-      () => say(t('csvUnreadable'), true),
-    );
+      })
+      .catch(() => say(t('csvUnreadable'), true));
   });
 
   // The sample follows the language on screen; French uses semicolons, as French-language Excel does.
   $('sampleCsv').addEventListener('click', () => {
     const fr = lang === 'fr';
-    const sample = DEFAULTS[lang];
-    const row = (cells) => cells.map(csvCell).join(fr ? ';' : ',');
-    const yesNo = fr ? ['non', 'oui'] : ['no', 'yes'];
-    const lines = [row(fr ? ['site', 'liste', 'élément', 'photo'] : ['site', 'checklist', 'item', 'photo'])];
-    sample.sites.split('\n').forEach((site) => lines.push(row([site, '', '', ''])));
-    parseTemplates(sample.tpl).forEach((tpl) =>
-      tpl.items.forEach((item) => lines.push(row(['', tpl.name, item.text, yesNo[Number(item.photo)]]))),
-    );
+    const lines = sampleRows().map((cells) => cells.map(csvCell).join(fr ? ';' : ','));
     download(
       fr ? 'fieldcheck-exemple.csv' : 'fieldcheck-sample.csv',
       '\ufeff' + lines.join('\r\n'),
@@ -892,8 +1321,15 @@
 
   showConnection();
   refreshPickers();
+  showIntro(isNew());
+  // A device used only to import backups has none of those settings, but it isn't new either.
+  allRuns().then(
+    (runs) => runs.length && isNew() && showIntro(false),
+    () => {},
+  );
   applyLang();
   selectTab(tabs[0], false);
+  readSetupLink();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
     navigator.serviceWorker.register('sw.js').catch(() => {
       // Offline mode is a bonus; the app still works online without it.
