@@ -726,7 +726,9 @@ summary {
   margin: 16mm 16mm 18mm;
   @bottom-left {
     content: 'fieldcheck.sjnsols.com';
-    font: 9pt 'Schibsted Grotesk', sans-serif;
+    font:
+      9pt 'Schibsted Grotesk',
+      sans-serif;
     color: #5a6762;
   }
   @bottom-right {
