@@ -1017,6 +1017,7 @@
   function renderReport(run) {
     const done = run.items.filter((item) => item.done).length;
     const photos = run.items.filter((item) => item.photo);
+    const problems = problemsOf(run);
     const photoName = (item) => t('photo') + ' ' + (photos.indexOf(item) + 1);
     const bar = el('progress', { max: run.items.length, value: done });
     bar.setAttribute('aria-hidden', 'true');
@@ -1031,7 +1032,13 @@
         reportFact(t('reportStarted'), formatDate(run.started)),
         reportFact(t('reportFinished'), formatDate(run.finished)),
       ),
-      el('p', { className: 'score' }, countText(done, run.items.length)),
+      el(
+        'p',
+        { className: 'score' },
+        [countText(done, run.items.length), problems.length ? problemCount(problems.length) : '']
+          .filter(Boolean)
+          .join(', '),
+      ),
       bar,
       el('h2', {}, t('reportItems')),
       el(
@@ -1041,7 +1048,15 @@
           el(
             'li',
             { className: item.done ? 'yes' : 'no' },
-            el('span', { className: 'what' }, item.text),
+            el(
+              'span',
+              { className: 'what' },
+              item.text,
+              ' ',
+              item.note ? el('span', { className: 'item-note' }, item.note) : '',
+            ),
+            ' ',
+            item.problem ? el('strong', {}, t('problem')) : '',
             ' ',
             item.photo ? el('span', { className: 'which' }, photoName(item)) : '',
             ' ',
@@ -1050,6 +1065,7 @@
         ),
       ),
       ...(run.notes ? [el('h2', {}, t('notes')), el('p', { className: 'notes' }, run.notes)] : []),
+      signedBy(run) || '',
       ...(photos.length
         ? [
             el('h2', {}, t('reportPhotos')),

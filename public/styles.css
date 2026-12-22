@@ -999,7 +999,7 @@ summary {
   .report .lines li {
     position: relative;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto 5.5em;
+    grid-template-columns: minmax(0, 1fr) auto auto 5.5em;
     gap: 0 12pt;
     padding: 5pt 0 5pt 20pt;
     border-top: 1px solid var(--line);
@@ -1033,8 +1033,25 @@ summary {
     border-width: 0 1.8pt 1.8pt 0;
     transform: rotate(45deg);
   }
+  .report .lines strong {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    border: 1.5pt solid var(--warn);
+    border-radius: 3pt;
+    padding: 0 5pt;
+    color: var(--warn);
+  }
+  .report .signed {
+    margin-top: 20pt;
+    break-inside: avoid;
+  }
+  .report .signed img {
+    width: 180pt;
+    border-bottom: 1px solid var(--ink);
+  }
   .report .lines b {
-    grid-column: 3;
+    grid-column: 4;
     grid-row: 1;
     font-weight: 500;
     text-align: right;
@@ -1043,7 +1060,7 @@ summary {
     font-weight: 800;
   }
   .report .which {
-    grid-column: 2;
+    grid-column: 3;
     grid-row: 1;
     color: var(--muted);
   }

@@ -150,3 +150,26 @@ test('a long checklist becomes a PDF of several pages with nothing cut on the ri
     await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth),
   ).toBe(0);
 });
+
+test('the report carries problems, item notes and the signature', async ({ page }) => {
+  await open(page, [
+    run({
+      signature: PHOTO,
+      initials: 'ZT',
+      items: [
+        { text: 'Lights off', done: true, note: 'One bulb flickers' },
+        { text: 'Alarm set', done: false, problem: true, note: 'Keypad is dead' },
+      ],
+    }),
+  ]);
+  await print(page);
+  await page.emulateMedia({ media: 'print' });
+  const report = page.locator('#report');
+  await expect(report.locator('.score')).toHaveText('1 of 2 done, 1 problem');
+  await expect(report.locator('.lines li').first()).toContainText('One bulb flickers');
+  await expect(report.locator('.lines li').last()).toHaveText(
+    /Alarm set\s*Keypad is dead\s*Problem\s*Not done$/,
+  );
+  await expect(report.getByRole('img', { name: 'Signature: Zoé' })).toBeVisible();
+  await expect(report.locator('.signed')).toContainText('ZT');
+});
