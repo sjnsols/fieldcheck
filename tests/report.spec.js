@@ -74,7 +74,7 @@ test('the file name says which checklist it is, and the page goes back to normal
   await print(page);
   // Browsers use the title as the PDF's name; these characters are not allowed in one.
   expect(await page.title()).toMatch(/^North South A - Closing round - 2026-12-01$/);
-  await page.locator('#fSite').click();
+  await page.locator('#manager h1').click();
   await expect(page).toHaveTitle(before);
   await expect(page.locator('#report')).toBeEmpty();
   // Ctrl+P on the page itself prints the page again.
