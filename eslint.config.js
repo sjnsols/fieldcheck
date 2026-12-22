@@ -10,6 +10,11 @@ module.exports = [
     languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: globals.browser },
   },
   {
+    // The Excel reader loads as modules, only when someone imports an .xlsx file.
+    files: ['public/xlsx.js', 'public/xml.js'],
+    languageOptions: { ecmaVersion: 2022, sourceType: 'module', globals: globals.browser },
+  },
+  {
     files: ['public/sw.js'],
     languageOptions: { ecmaVersion: 2020, sourceType: 'script', globals: globals.serviceworker },
   },

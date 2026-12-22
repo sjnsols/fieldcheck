@@ -1,10 +1,28 @@
-// Offline cache: the whole app is six small files. Bump CACHE on every release
+// Offline cache: the whole app is a few small files. Bump CACHE on every release
 // so installed copies pick up the new files.
-const CACHE = 'fieldcheck-v5';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'icon.svg'];
+const CACHE = 'fieldcheck-v6';
+const FILES = [
+  './',
+  'index.html',
+  'styles.css',
+  'app.js',
+  'xlsx.js',
+  'xml.js',
+  'manifest.webmanifest',
+  'icon.svg',
+  'fonts/schibsted-grotesk-latin-400-normal.woff2',
+  'fonts/schibsted-grotesk-latin-500-normal.woff2',
+  'fonts/schibsted-grotesk-latin-700-normal.woff2',
+  'fonts/schibsted-grotesk-latin-800-normal.woff2',
+];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(FILES)));
+  event.waitUntil(
+    caches
+      .open(CACHE)
+      // "reload" skips the browser's own cache: otherwise an update could store last week's styles.
+      .then((cache) => cache.addAll(FILES.map((file) => new Request(file, { cache: 'reload' })))),
+  );
   self.skipWaiting();
 });
 

@@ -56,7 +56,7 @@ test('a crew fills a checklist and the manager sees it', async ({ page }) => {
   await expect(page.getByText('Saved. You can close the app')).toBeVisible();
 
   await page.getByRole('tab', { name: 'Manager' }).click();
-  await expect(page.locator('#list li').first()).toContainText('Head office');
+  await expect(page.locator('#list > li').first()).toContainText('Head office');
   await expect(page.locator('#list .badge').first()).toHaveText('1/4');
 });
 

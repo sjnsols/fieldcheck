@@ -4,7 +4,7 @@
   "description": "Offline checklists for field crews, with photos and a manager summary.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f5f2",
-  "theme_color": "#1d6b5a",
+  "background_color": "#f2f4f1",
+  "theme_color": "#0e7c74",
   "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }

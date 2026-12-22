@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; script-src 'self' https://static.cloudflareinsights.com; style-src 'self'; connect-src 'self' https://cloudflareinsights.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>FieldCheck</title>
-<meta name="description" content="Offline checklists for field crews, with photos and a manager summary. Free and open source.">
-<meta name="theme-color" content="#1d6b5a">
+<title>FieldCheck: offline checklists for field crews</title>
+<meta name="description" content="Free checklists your crew fills on a phone, with photos, even without signal. The manager sees what was done, where and by whom. No account.">
+<meta name="theme-color" content="#0e7c74">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
@@ -26,6 +26,42 @@
 
 <main>
   <section id="crew" class="view" role="tabpanel" aria-labelledby="tab-crew">
+    <div id="offer" class="notice" hidden>
+      <p id="offerText"></p>
+      <div class="row start">
+        <button type="button" class="primary" id="offerYes" data-i18n="offerYes">Use this setup</button>
+        <button type="button" class="ghost" id="offerNo" data-i18n="offerNo">No, keep mine</button>
+      </div>
+    </div>
+    <div id="intro" hidden>
+      <div class="hero">
+        <h1 data-i18n="introTitle">Your paper checklists, on your crew's phones</h1>
+        <p class="lead" data-i18n="introLead">Your crew ticks items and takes photos on site, even with no signal. You see what was done, where and by whom. Free, no account.</p>
+        <div class="row start">
+          <button type="button" class="primary" id="goSetup" data-i18n="goSetup">Set up my checklists</button>
+          <button type="button" class="link" id="goStart" data-i18n="goStart">Try a sample checklist</button>
+        </div>
+      </div>
+      <div class="demo" role="group" aria-labelledby="demoTitle">
+        <p id="demoTitle" class="demo-title" data-i18n="demoTitle">Tick an item. The manager's side follows.</p>
+        <div class="phone">
+          <p class="side" data-i18n="demoCrew">On the crew's phone</p>
+          <ul id="demoItems" class="demo-items"></ul>
+        </div>
+        <div class="record">
+          <p class="side" data-i18n="demoManager">What the manager sees</p>
+          <p class="record-count" id="demoCount"></p>
+          <p class="muted" id="demoMeta"></p>
+          <ul id="demoRecord" class="results"></ul>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><h2 data-i18n="step1">Write your lists once</h2><p data-i18n="step1p">Type your sites and checklists, or import them from Excel.</p></li>
+        <li><h2 data-i18n="step2">Send one link to the crew</h2><p data-i18n="step2p">Opening it sets up their phone. They can add FieldCheck to the home screen like an app.</p></li>
+        <li><h2 data-i18n="step3">Collect what's done</h2><p data-i18n="step3p">Each phone keeps its own checklists. The crew exports a file, you import it and see everyone's work together.</p></li>
+      </ol>
+      <button type="button" class="link" id="hideIntro" data-i18n="hideIntro">Got it, hide this</button>
+    </div>
     <form id="start" class="card">
       <h1 data-i18n="crewTitle">Start a checklist</h1>
       <label><span data-i18n="site">Site</span><select id="site"></select></label>
@@ -36,30 +72,40 @@
     <form id="run" class="card" hidden>
       <h1 id="runTitle" tabindex="-1">Checklist</h1>
       <p class="muted" id="runMeta"></p>
+      <div class="progress"><progress id="bar" value="0" max="1" aria-hidden="true"></progress><span id="count"></span></div>
       <ol id="items" class="items"></ol>
       <label><span data-i18n="notes">Notes</span><textarea id="notes" rows="3"></textarea></label>
       <div class="row">
         <button type="button" class="ghost" id="cancel" data-i18n="cancel">Cancel</button>
-        <button type="submit" class="primary" data-i18n="submit">Submit</button>
+        <button type="submit" class="primary" id="submit" data-i18n="submit">Submit</button>
       </div>
     </form>
-    <p id="done" class="card ok" hidden data-i18n="saved">Saved. You can close the app; it works offline.</p>
+    <div id="done" class="notice" hidden>
+      <p class="ok" data-i18n="saved">Saved. You can close the app; it works offline.</p>
+      <button type="button" class="link" id="seeRecord" data-i18n="seeRecord">See it in Manager</button>
+    </div>
   </section>
 
   <section id="manager" class="view" role="tabpanel" aria-labelledby="tab-manager" hidden>
     <div class="card">
       <h1 data-i18n="mgrTitle">Completed checklists</h1>
+      <p class="muted" data-i18n="mgrHelp">Everything finished on this device. To add another phone's checklists, export a backup there and import it here.</p>
+      <div id="exampleNote" class="notice" hidden>
+        <p data-i18n="exampleNote">These are made-up checklists, to show what this page looks like.</p>
+        <button type="button" class="ghost" id="hideExample" data-i18n="hideExample">Hide the example</button>
+      </div>
       <div class="filters">
         <label><span data-i18n="site">Site</span><select id="fSite"><option value="" data-i18n="all">All</option></select></label>
         <label><span data-i18n="from">From</span><input type="date" id="fFrom"></label>
         <label><span data-i18n="to">To</span><input type="date" id="fTo"></label>
       </div>
       <div id="stats" class="stats"></div>
-      <div class="row">
+      <div class="row start">
         <button type="button" class="ghost" id="csv" data-i18n="exportCsv">Export CSV</button>
         <button type="button" class="ghost" id="json" data-i18n="exportJson">Export backup</button>
         <label class="ghost file"><span data-i18n="importJson">Import backup</span><input type="file" id="importFile" class="vh" accept="application/json"></label>
       </div>
+      <p class="muted small" data-i18n="exportHelp">CSV opens in Excel. A backup keeps the photos and moves checklists to another device.</p>
     </div>
     <ul id="list" class="list"></ul>
   </section>
@@ -67,20 +113,45 @@
   <section id="setup" class="view" role="tabpanel" aria-labelledby="tab-setup" hidden>
     <div class="card">
       <h1 data-i18n="setupTitle">Sites and checklists</h1>
-      <p class="muted" data-i18n="setupHelp">One site per line. A checklist is a name on the first line, then one item per line. Separate checklists with a blank line. Start an item with * to require a photo.</p>
-      <p class="muted" data-i18n="csvHelp">Or import them from a spreadsheet: one row per checklist item, with the columns site, checklist, item and photo (yes or no). Commas or semicolons both work. The import fills the boxes below; check them, then Save.</p>
-      <div class="row">
-        <label class="ghost file"><span data-i18n="importCsv">Import a CSV file</span><input type="file" id="csvFile" class="vh" accept=".csv,.txt,.tsv,text/csv,text/plain"></label>
+      <p class="muted" data-i18n="setupLead">Type them below, or import them from Excel. The sample ones are there to show how: replace them with yours.</p>
+      <div class="setup">
+        <div>
+          <label><span data-i18n="sites">Sites</span><textarea id="sitesTxt" rows="5" aria-describedby="sitesHelp"></textarea></label>
+          <p class="muted help" id="sitesHelp" data-i18n="sitesHelp">One site per line.</p>
+          <label><span data-i18n="checklists">Checklists</span><textarea id="tplTxt" rows="14" aria-describedby="setupHelp"></textarea></label>
+          <p class="muted help" id="setupHelp" data-i18n="setupHelp">First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo.</p>
+        </div>
+        <div class="preview">
+          <p class="side" data-i18n="previewTitle">What your crew will see</p>
+          <p class="muted" id="previewSites"></p>
+          <div id="preview"></div>
+        </div>
+      </div>
+      <div class="row start"><button type="button" class="primary" id="saveSetup" data-i18n="save">Save</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="importTitle">Import from Excel or CSV</h2>
+      <p class="muted" data-i18n="csvHelp">One row per checklist item, with these columns. The import fills the boxes above; check them, then Save.</p>
+      <div class="scroll"><table class="layout" id="layout"></table></div>
+      <div class="row start">
+        <label class="ghost file"><span data-i18n="importCsv">Import an Excel or CSV file</span><input type="file" id="csvFile" class="vh" accept=".xlsx,.csv,.txt,.tsv,text/csv,text/plain"></label>
         <button type="button" class="ghost" id="sampleCsv" data-i18n="sampleCsv">Download a sample CSV</button>
       </div>
-      <label><span data-i18n="sites">Sites</span><textarea id="sitesTxt" rows="5"></textarea></label>
-      <label><span data-i18n="checklists">Checklists</span><textarea id="tplTxt" rows="12"></textarea></label>
-      <div class="row"><button type="button" class="primary" id="saveSetup" data-i18n="save">Save</button></div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="shareTitle">Set up the crew's phones</h2>
+      <p class="muted" data-i18n="shareHelp">Send this link by text or email. Opening it on a phone offers your saved sites and checklists. They travel inside the link itself: FieldCheck has no server.</p>
+      <div class="row start"><button type="button" class="ghost" id="share" data-i18n="share">Copy the setup link</button></div>
+      <form id="paste" class="paste">
+        <label><span data-i18n="pasteLink">Received a setup link? Paste it here</span><input id="pasted" type="text" inputmode="url" autocomplete="off" spellcheck="false"></label>
+        <button type="submit" class="ghost" data-i18n="pasteUse">Open it</button>
+      </form>
+      <p class="muted small" data-i18n="installHelp">To open FieldCheck like an app: on iPhone, Share, then Add to Home Screen. On Android, the browser menu, then Add to home screen. The iPhone app keeps its own data, so add it first, then paste the link in its Setup.</p>
     </div>
     <p class="muted small"><span data-i18n="about">Free and open source (MIT). Your checklists and photos never leave this device.</span></p>
   </section>
 </main>
-<footer class="foot muted small"><a href="https://sjnsols.com/?utm_source=fieldcheck&amp;utm_medium=tool&amp;utm_campaign=fieldcheck" data-i18n="madeBy">Made by SJN Solutions</a></footer>
+<footer class="foot muted small"><button type="button" class="link" id="showIntro" data-i18n="showIntro">How it works</button> <a href="https://sjnsols.com/?utm_source=fieldcheck&amp;utm_medium=tool&amp;utm_campaign=fieldcheck" data-i18n="madeBy">Made by SJN Solutions</a></footer>
 <template id="itemTpl">
   <li class="item">
     <label class="check"><input type="checkbox"><span><span class="txt"></span> <span class="need-tag" hidden>(<span data-i18n="photoRequired">photo required</span>)</span></span></label>
