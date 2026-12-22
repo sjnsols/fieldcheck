@@ -88,7 +88,7 @@ test('a setup link carries the lists to another phone, only after a yes', async 
 
   // The same link pasted in Setup, for a phone where the app is on the home screen.
   await other.getByRole('tab', { name: 'Setup' }).click();
-  await other.getByLabel('Received a setup link? Paste it here').fill(link);
+  await other.getByLabel('Received a setup link? Paste it here').fill(`Here it is: ${link}.`);
   await other.getByRole('button', { name: 'Open it' }).click();
   await other.getByRole('button', { name: 'No, keep mine' }).click();
   await expect(other.locator('#offer')).toBeHidden();
@@ -122,6 +122,7 @@ test('a link that arrives during a checklist leaves the checklist alone', async 
     location.hash = hash;
   }, '#setup=' + code);
   await page.getByRole('button', { name: 'Use this setup' }).click();
+  await expect(page.getByRole('status')).toContainText('your next checklist');
   await expect(page.getByRole('checkbox', { name: 'Supplies restocked' })).toBeChecked();
 });
 
@@ -157,4 +158,35 @@ test('the app opens with no signal, Excel reader and fonts included', async ({ p
   await page.reload();
   await expect(page.getByRole('heading', { name: 'Start a checklist' })).toBeVisible();
   expect(await page.evaluate(() => import('./xlsx.js').then((m) => typeof m.readWorkbook))).toBe('function');
+});
+
+test('opening a pasted link never throws away unsaved setup changes', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Setup' }).click();
+  await page.getByLabel('Sites', { exact: true }).fill('Half typed');
+  await page.getByLabel('Received a setup link? Paste it here').fill('x#setup=abc');
+  await page.getByRole('button', { name: 'Open it' }).click();
+  await expect(page.getByRole('status')).toContainText('Save your changes first');
+  await expect(page.getByLabel('Sites', { exact: true })).toHaveValue('Half typed');
+});
+
+test('a device that only imported backups is not treated as new', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('tab', { name: 'Manager' }).click();
+  const run = {
+    id: 'r1',
+    site: 'Depot',
+    checklist: 'Close',
+    who: 'Sam',
+    finished: '2026-12-01T10:00:00.000Z',
+    items: [{ text: 'Lights off', done: true }],
+  };
+  await page.locator('#importFile').setInputFiles({
+    name: 'backup.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify({ app: 'fieldcheck', version: 1, runs: [run] })),
+  });
+  await expect(page.getByRole('status')).toHaveText('Imported: 1');
+  await page.reload();
+  await expect(page.locator('#intro')).toBeHidden();
 });

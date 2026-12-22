@@ -49,7 +49,7 @@
       importTitle: 'Import from Excel or CSV',
       shareTitle: "Set up the crew's phones",
       shareHelp:
-        'Send this link by text or email. Opening it on a phone offers your saved sites and checklists. They travel inside the link itself: FieldCheck has no server.',
+        'Send this link by text or email. Opening it on a phone offers your saved sites and checklists. They travel inside the link itself: FieldCheck has no server. If nothing appears, close the page and open the link again.',
       share: 'Copy the setup link',
       shared: 'Link copied. Send it to your crew.',
       shareUnsaved: 'Save your changes first, then copy the link.',
@@ -65,6 +65,8 @@
       offerYes: 'Use this setup',
       offerNo: 'No, keep mine',
       offerDone: 'Setup saved. Pick a site and begin.',
+      offerNext: 'Setup saved. It will be there for your next checklist.',
+      pasteUnsaved: 'Save your changes first, then open the link.',
       offerBad: 'This setup link is incomplete. Ask for it again.',
       tabCrew: 'Crew',
       tabManager: 'Manager',
@@ -168,7 +170,7 @@
       importTitle: "Importer d'Excel ou d'un CSV",
       shareTitle: "Préparer les téléphones de l'équipe",
       shareHelp:
-        "Envoyez ce lien par texto ou par courriel. L'ouvrir sur un téléphone propose vos sites et vos listes enregistrés. Ils voyagent dans le lien lui-même : FieldCheck n'a pas de serveur.",
+        "Envoyez ce lien par texto ou par courriel. L'ouvrir sur un téléphone propose vos sites et vos listes enregistrés. Ils voyagent dans le lien lui-même : FieldCheck n'a pas de serveur. Si rien n'apparaît, fermez la page et ouvrez le lien de nouveau.",
       share: 'Copier le lien de configuration',
       shared: 'Lien copié. Envoyez-le à votre équipe.',
       shareUnsaved: "Enregistrez d'abord vos changements, puis copiez le lien.",
@@ -184,6 +186,8 @@
       offerYes: 'Utiliser cette configuration',
       offerNo: 'Non, garder la mienne',
       offerDone: 'Configuration enregistrée. Choisissez un site et commencez.',
+      offerNext: 'Configuration enregistrée. Elle servira pour votre prochaine liste.',
+      pasteUnsaved: "Enregistrez d'abord vos changements, puis ouvrez le lien.",
       offerBad: 'Ce lien de configuration est incomplet. Demandez-le de nouveau.',
       tabCrew: 'Équipe',
       tabManager: 'Gestion',
@@ -1041,9 +1045,19 @@
     }
   }
 
+  const savedSetup = () => ({
+    sites: store.get('sites', defaults.sites),
+    tpl: store.get('tpl', defaults.tpl),
+  });
+
+  function hasUnsavedSetup() {
+    const { sites: savedSites, tpl } = savedSetup();
+    return $('sitesTxt').value.trim() !== savedSites.trim() || $('tplTxt').value.trim() !== tpl.trim();
+  }
+
   $('share').addEventListener('click', () => {
-    const setup = { sites: store.get('sites', defaults.sites), tpl: store.get('tpl', defaults.tpl) };
-    if ($('sitesTxt').value.trim() !== setup.sites.trim() || $('tplTxt').value.trim() !== setup.tpl.trim()) {
+    const setup = savedSetup();
+    if (hasUnsavedSetup()) {
       say(t('shareUnsaved'), true);
       return;
     }
@@ -1082,7 +1096,7 @@
 
   // Nothing changes until the person says yes: a link can come from anyone.
   function offerSetup(link) {
-    const match = /#setup=([\w-]+)\s*$/.exec(link);
+    const match = /#setup=([\w-]+)/.exec(link);
     offered = match && decodeSetup(match[1]);
     if (!offered) {
       say(t('offerBad'), true);
@@ -1098,6 +1112,10 @@
 
   $('paste').addEventListener('submit', (e) => {
     e.preventDefault();
+    if (hasUnsavedSetup()) {
+      say(t('pasteUnsaved'), true);
+      return;
+    }
     const link = $('pasted').value;
     $('pasted').value = '';
     offerSetup(link);
@@ -1109,8 +1127,8 @@
     store.set('intro', 'hidden');
     closeOffer();
     refreshPickers();
-    say(t('offerDone'));
-    $('site').focus();
+    say(t(current ? 'offerNext' : 'offerDone'));
+    if (!current) $('site').focus();
   });
   $('offerNo').addEventListener('click', closeOffer);
 
@@ -1304,6 +1322,11 @@
   showConnection();
   refreshPickers();
   showIntro(isNew());
+  // A device used only to import backups has none of those settings, but it isn't new either.
+  allRuns().then(
+    (runs) => runs.length && isNew() && showIntro(false),
+    () => {},
+  );
   applyLang();
   selectTab(tabs[0], false);
   readSetupLink();
