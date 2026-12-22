@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.1 (2026-12-22)
+
+- Fixed: in an Excel file, a number that QuickBooks Online saves as a formula could be read as empty or 0. It is now read as the number.
+- Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+
 ## 1.3.0 (2026-12-22)
 
 - A first visit explains the app: what it does, a working example (tick an item on the phone, the manager's record follows) and the three steps. People who already use it don't see it; "How it works" in the footer brings it back.
