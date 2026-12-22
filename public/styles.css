@@ -514,6 +514,63 @@ progress::-moz-progress-bar {
   margin-bottom: 0.6rem;
 }
 
+/* The signature box is paper in both themes: what is drawn on it is saved as it looks. */
+.sign {
+  border: 0;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  min-width: 0;
+}
+.sign legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+}
+.pad {
+  position: relative;
+  max-width: 28rem;
+  margin-bottom: 1rem;
+}
+.pad canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 2;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 6px;
+  cursor: crosshair;
+  touch-action: none;
+}
+/* The line to sign on, like the one on paper. It is a guide, not part of the saved picture. */
+.pad::after {
+  content: '';
+  position: absolute;
+  inset: auto 7% 24%;
+  border-top: 2px dashed #5a6762;
+  opacity: 0.55;
+  pointer-events: none;
+}
+#padHint {
+  position: absolute;
+  inset: auto 7% 28%;
+  margin: 0;
+  color: #5a6762;
+  pointer-events: none;
+}
+#padClear {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.5rem;
+  padding: 0.5rem;
+  color: #1f2a26;
+}
+.initials {
+  margin: 0;
+}
+.initials input {
+  max-width: 12rem;
+}
+
 /* Manager */
 .filters {
   display: grid;
@@ -574,6 +631,19 @@ summary {
   cursor: pointer;
   font-weight: 700;
   padding: 0.35rem 0;
+}
+.signed {
+  display: grid;
+  gap: 0.2rem;
+  justify-items: start;
+  margin-top: 0.75rem;
+}
+.signed b {
+  font-size: 1.3rem;
+}
+.list .signed img {
+  max-width: min(100%, 260px);
+  margin: 0;
 }
 .list img {
   max-width: 140px;

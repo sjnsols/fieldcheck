@@ -83,6 +83,15 @@
       submit: 'Submit',
       photo: 'Photo',
       photoRequired: 'photo required',
+      signature: 'Signature',
+      signRequired: 'signature required',
+      signMust: '(required)',
+      signOptional: '(optional)',
+      padLabel: 'Box to sign in. Without a finger, pen or mouse, type your initials below.',
+      padHint: 'Sign here',
+      padClear: 'Clear',
+      initials: 'Or type your initials',
+      needSign: 'Sign this checklist, or type your initials.',
       saved: 'Saved. You can close the app; it works offline.',
       mgrTitle: 'Completed checklists',
       all: 'All',
@@ -93,7 +102,7 @@
       importJson: 'Import backup',
       setupTitle: 'Sites and checklists',
       setupHelp:
-        "First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo.",
+        "First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo, or a checklist's name to require a signature.",
       sites: 'Sites',
       checklists: 'Checklists',
       save: 'Save',
@@ -204,6 +213,15 @@
       submit: 'Envoyer',
       photo: 'Photo',
       photoRequired: 'photo obligatoire',
+      signature: 'Signature',
+      signRequired: 'signature obligatoire',
+      signMust: '(obligatoire)',
+      signOptional: '(facultative)',
+      padLabel: 'Zone de signature. Sans doigt, stylet ni souris, tapez vos initiales ci-dessous.',
+      padHint: 'Signez ici',
+      padClear: 'Effacer',
+      initials: 'Ou tapez vos initiales',
+      needSign: 'Signez cette liste ou tapez vos initiales.',
       saved: "Enregistré. Vous pouvez fermer l'appli : elle fonctionne hors ligne.",
       mgrTitle: 'Listes remplies',
       all: 'Tous',
@@ -214,7 +232,7 @@
       importJson: 'Importer une sauvegarde',
       setupTitle: 'Sites et listes',
       setupHelp:
-        'Première ligne : le nom de la liste. Ensuite, un élément par ligne. Laissez une ligne vide avant la liste suivante. Commencez un élément par * pour exiger une photo.',
+        "Première ligne : le nom de la liste. Ensuite, un élément par ligne. Laissez une ligne vide avant la liste suivante. Mettez * devant un élément pour exiger une photo, ou devant le nom d'une liste pour exiger une signature.",
       sites: 'Sites',
       checklists: 'Listes',
       save: 'Enregistrer',
@@ -340,7 +358,8 @@
           .map((l) => l.trim())
           .filter(Boolean);
         return {
-          name: lines[0],
+          name: (lines[0] || '').replace(/^\*\s*/, ''),
+          sign: (lines[0] || '').startsWith('*'),
           items: lines.slice(1).map((l) => ({ text: l.replace(/^\*\s*/, ''), photo: l.startsWith('*') })),
         };
       })
@@ -373,6 +392,9 @@
     $('lang').setAttribute('aria-label', lang === 'en' ? 'Français' : 'English');
     document.querySelectorAll('[data-i18n]').forEach((node) => {
       node.textContent = t(node.getAttribute('data-i18n'));
+    });
+    document.querySelectorAll('[data-i18n-label]').forEach((node) => {
+      node.setAttribute('aria-label', t(node.dataset.i18nLabel));
     });
     document.querySelectorAll('input[data-item]').forEach((input) => {
       input.setAttribute('aria-label', t('photo') + ': ' + input.dataset.item);
@@ -520,6 +542,7 @@
   /* ---------- crew flow ---------- */
 
   let current = null;
+  let signNeeded = false;
 
   function showProgress() {
     const done = current.items.filter((item) => item.done).length;
@@ -556,6 +579,11 @@
     $('runMeta').textContent = current.site + ' · ' + current.who;
     $('items').replaceChildren(...current.items.map(itemRow));
     $('notes').value = '';
+    $('initials').value = '';
+    $('signNeeded').dataset.i18n = tpl.sign ? 'signMust' : 'signOptional';
+    $('signNeeded').textContent = t($('signNeeded').dataset.i18n);
+    pad.clear();
+    signNeeded = tpl.sign;
     $('start').hidden = true;
     $('run').hidden = false;
     $('done').hidden = true;
@@ -633,6 +661,15 @@
       say(t('needPhoto') + missing.text, true);
       return;
     }
+    const signature = pad.picture();
+    const initials = $('initials').value.trim();
+    if (signNeeded && !signature && !initials) {
+      say(t('needSign'), true);
+      $('initials').focus();
+      return;
+    }
+    current.signature = signature;
+    current.initials = initials;
     current.notes = $('notes').value.trim();
     current.finished = new Date().toISOString();
     putRun(current)
@@ -644,6 +681,85 @@
       })
       .catch(() => say(t('storageError'), true));
   });
+
+  /* ---------- signature box ---------- */
+
+  // Dark ink on white in both themes, so the saved picture reads anywhere, print included.
+  // The canvas keeps its own size and the stylesheet scales it: turning the phone changes nothing.
+  const pad = (() => {
+    const INK = '#1f2a26';
+    const PAPER = '#ffffff';
+    const PEN = 9;
+    // Shorter than this (in canvas pixels, about 3 mm on a phone), it's a stray touch, not a signature.
+    const SHORTEST = 60;
+    const canvas = $('pad');
+    const context = canvas.getContext('2d');
+    let pointer = null;
+    let last = null;
+    let middle = null;
+    let length = 0;
+
+    function show() {
+      $('padHint').hidden = length > 0;
+      $('padClear').hidden = length === 0;
+    }
+
+    function clear() {
+      context.fillStyle = PAPER;
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      pointer = null;
+      length = 0;
+      show();
+    }
+
+    function place(event) {
+      const box = canvas.getBoundingClientRect();
+      return {
+        x: ((event.clientX - box.left) * canvas.width) / box.width,
+        y: ((event.clientY - box.top) * canvas.height) / box.height,
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (event) => {
+      // One finger at a time: a palm resting on the screen draws nothing.
+      if (pointer !== null || event.button !== 0) return;
+      pointer = event.pointerId;
+      canvas.setPointerCapture(pointer);
+      last = place(event);
+      middle = last;
+    });
+
+    canvas.addEventListener('pointermove', (event) => {
+      if (event.pointerId !== pointer) return;
+      // The browser groups fast moves; drawing each one keeps curves round.
+      const grouped = event.getCoalescedEvents ? event.getCoalescedEvents() : [];
+      (grouped.length ? grouped : [event]).forEach((move) => {
+        const next = place(move);
+        // Curves through the points between two positions, so a quick signature has no corners.
+        const ahead = { x: (last.x + next.x) / 2, y: (last.y + next.y) / 2 };
+        context.strokeStyle = INK;
+        context.lineWidth = PEN;
+        context.lineCap = 'round';
+        context.beginPath();
+        context.moveTo(middle.x, middle.y);
+        context.quadraticCurveTo(last.x, last.y, ahead.x, ahead.y);
+        context.stroke();
+        middle = ahead;
+        length += Math.hypot(next.x - last.x, next.y - last.y);
+        last = next;
+      });
+      show();
+    });
+
+    const lift = (event) => {
+      if (event.pointerId === pointer) pointer = null;
+    };
+    canvas.addEventListener('pointerup', lift);
+    canvas.addEventListener('pointercancel', lift);
+    $('padClear').addEventListener('click', clear);
+
+    return { clear, picture: () => (length < SHORTEST ? null : canvas.toDataURL('image/png')) };
+  })();
 
   // Resize photos to at most MAX_PHOTO_PX so months of checklists fit on a phone.
   function shrink(file) {
@@ -696,6 +812,18 @@
     );
   }
 
+  // Checklists saved before 1.5.0 have neither signature nor initials.
+  function signedBy(run) {
+    if (!run.signature && !run.initials) return null;
+    return el(
+      'div',
+      { className: 'signed' },
+      el('span', { className: 'muted small' }, t('signature')),
+      run.signature ? el('img', { src: run.signature, alt: t('signature') + ': ' + run.who }) : null,
+      run.initials ? el('b', {}, run.initials) : null,
+    );
+  }
+
   function runEntry(run) {
     const done = run.items.filter((i) => i.done).length;
     const complete = done === run.items.length;
@@ -723,6 +851,7 @@
         el('summary', { className: 'small' }, t('checklist')),
         el('ul', { className: 'results' }, ...items),
         run.notes ? el('p', {}, run.notes) : null,
+        signedBy(run),
       ),
     );
   }
@@ -746,6 +875,7 @@
         started: day,
         finished: day,
         notes: '',
+        initials: people[i].slice(0, 1),
         items: list.items.map((item, n) => ({ text: item.text, done: n < done, photo: null })),
       };
     });
@@ -829,7 +959,20 @@
 
   $('csv').addEventListener('click', () => {
     renderManager().then((rows) => {
-      const lines = [['finished', 'site', 'checklist', 'crew', 'item', 'done', 'photo', 'notes'].join(',')];
+      const lines = [
+        [
+          'finished',
+          'site',
+          'checklist',
+          'crew',
+          'item',
+          'done',
+          'photo',
+          'notes',
+          'signed',
+          'initials',
+        ].join(','),
+      ];
       rows.forEach((r) =>
         r.items.forEach((i) =>
           lines.push(
@@ -842,6 +985,8 @@
               i.done ? 'yes' : 'no',
               i.photo ? 'yes' : 'no',
               r.notes,
+              r.signature || r.initials ? 'yes' : 'no',
+              r.initials,
             ]
               .map(csvCell)
               .join(','),
@@ -881,6 +1026,8 @@
   // The manager view filters on the first 10 characters, so only ISO dates (what the app writes) pass.
   const isDate = (v) => typeof v === 'string' && ISO_DATE.test(v) && !Number.isNaN(Date.parse(v));
 
+  const cleanPicture = (v) => (isText(v, MAX_PHOTO_CHARS) && PHOTO_RE.test(v) ? v : null);
+
   // Returns a clean copy of a run from a backup file, or null if it isn't one.
   function cleanRun(r) {
     if (!r || typeof r !== 'object') return null;
@@ -895,7 +1042,7 @@
         text: i.text,
         needPhoto: i.needPhoto === true,
         done: i.done === true,
-        photo: isText(i.photo, MAX_PHOTO_CHARS) && PHOTO_RE.test(i.photo) ? i.photo : null,
+        photo: cleanPicture(i.photo),
       });
     }
     return {
@@ -906,6 +1053,8 @@
       started: isDate(r.started) ? r.started : r.finished,
       finished: r.finished,
       notes: r.notes || '',
+      signature: cleanPicture(r.signature),
+      initials: isText(r.initials, MAX_FIELD) ? r.initials : '',
       items,
     };
   }
@@ -976,7 +1125,12 @@
             el(
               'section',
               {},
-              el('h2', {}, list.name),
+              el(
+                'h2',
+                {},
+                list.name,
+                list.sign ? el('span', { className: 'need-tag' }, ' (' + t('signRequired') + ')') : null,
+              ),
               el(
                 'ul',
                 { className: 'results' },

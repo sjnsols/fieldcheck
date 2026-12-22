@@ -75,6 +75,15 @@
       <div class="progress"><progress id="bar" value="0" max="1" aria-hidden="true"></progress><span id="count"></span></div>
       <ol id="items" class="items"></ol>
       <label><span data-i18n="notes">Notes</span><textarea id="notes" rows="3"></textarea></label>
+      <fieldset class="sign">
+        <legend><span data-i18n="signature">Signature</span> <span class="need-tag" id="signNeeded" data-i18n="signOptional">(optional)</span></legend>
+        <div class="pad">
+          <canvas id="pad" width="1000" height="400" role="img" data-i18n-label="padLabel" aria-label="Box to sign in. Without a finger, pen or mouse, type your initials below."></canvas>
+          <p id="padHint" aria-hidden="true" data-i18n="padHint">Sign here</p>
+          <button type="button" class="link" id="padClear" data-i18n="padClear" hidden>Clear</button>
+        </div>
+        <label class="initials"><span data-i18n="initials">Or type your initials</span><input id="initials" type="text" maxlength="12" autocomplete="off" autocapitalize="characters"></label>
+      </fieldset>
       <div class="row">
         <button type="button" class="ghost" id="cancel" data-i18n="cancel">Cancel</button>
         <button type="submit" class="primary" id="submit" data-i18n="submit">Submit</button>
@@ -119,7 +128,7 @@
           <label><span data-i18n="sites">Sites</span><textarea id="sitesTxt" rows="5" aria-describedby="sitesHelp"></textarea></label>
           <p class="muted help" id="sitesHelp" data-i18n="sitesHelp">One site per line.</p>
           <label><span data-i18n="checklists">Checklists</span><textarea id="tplTxt" rows="14" aria-describedby="setupHelp"></textarea></label>
-          <p class="muted help" id="setupHelp" data-i18n="setupHelp">First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo.</p>
+          <p class="muted help" id="setupHelp" data-i18n="setupHelp">First line: the checklist's name. Then one item per line. Leave a blank line before the next checklist. Start an item with * to require a photo, or a checklist's name to require a signature.</p>
         </div>
         <div class="preview">
           <p class="side" data-i18n="previewTitle">What your crew will see</p>
