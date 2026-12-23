@@ -439,6 +439,21 @@ button:disabled {
   text-align: center;
 }
 
+.update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.75rem 1.25rem;
+  background: var(--surface);
+  border-bottom: 2px solid var(--wire);
+}
+.update p {
+  margin: 0;
+  font-weight: 700;
+}
+
 /* Filling a checklist: big rows, because it is done standing up, often with gloves */
 .progress {
   display: grid;

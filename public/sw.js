@@ -1,6 +1,6 @@
 // Offline cache: the whole app is a few small files. Bump CACHE on every release
 // so installed copies pick up the new files.
-const CACHE = 'fieldcheck-v7';
+const CACHE = 'fieldcheck-v13';
 const FILES = [
   './',
   'index.html',
