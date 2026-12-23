@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.6.0 (unreleased)
+## 1.9.0 (2026-12-23)
 
 - Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item, notes and photos.
 - The report is always dark text on white, in the language on screen, with page numbers where the browser supports them. The proposed file name gives the site, the checklist and the date.
@@ -8,7 +8,7 @@
 - Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
 - The offline cache is renamed so installed copies update.
 
-## 1.5.0 (unreleased)
+## 1.8.0 (2026-12-23)
 
 - Crew: a box at the end of each checklist to sign with a finger, pen or mouse. Initials can be typed instead, so it also works from a keyboard.
 - Signing is optional. Put `*` in front of a checklist's name in Setup (or in the spreadsheet) to require it. A checklist whose name already started with `*` now asks for a signature.
@@ -16,13 +16,23 @@
 - Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the signatures, so update every phone.
 - The offline cache is renamed so installed copies update.
 
-## 1.4.0 (unreleased)
+## 1.7.0 (2026-12-23)
 
 - Crew: every item has a Note and a Problem button. A problem needs a few words or a photo before the checklist can be submitted.
 - Manager: problems from every checklist shown come first, newest at the top, with their note, photo, site and name. In each checklist, the items with a problem come first too.
 - The CSV has two more columns at the end, `problem` and `item note`; the columns before them keep their place. Backups keep both, still in format version 1.
 - Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the problems and notes, so update every phone.
 - The offline cache is renamed so installed copies update.
+
+## 1.6.2 (2026-12-23)
+
+- Fixed: in an Excel file, a number that QuickBooks Online saves as a formula could be read as empty or 0. It is now read as the number.
+- Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+
+## 1.6.1 (2026-12-23)
+
+- Fixed: after a release, people who already use FieldCheck kept seeing the previous version until their next visit. The page now refreshes itself when nothing has been touched, and otherwise offers a Refresh button, so a checklist in progress is never lost.
+- A link can open FieldCheck in a language (`?lang=fr`), so visitors coming from the French side of sjnsols.com land in French.
 
 ## 1.3.0 (2026-12-22)
 
