@@ -156,10 +156,31 @@ test('files that are too large or too long are refused', async ({ page }) => {
   );
 });
 
+test('the last file chosen wins, even when an earlier one takes longer to read', async ({ page }) => {
+  await page.addInitScript(() => {
+    const read = File.prototype.arrayBuffer;
+    File.prototype.arrayBuffer = async function () {
+      if (this.name === 'slow.csv') await new Promise((done) => setTimeout(done, 500));
+      const buffer = await read.call(this);
+      if (this.name === 'slow.csv') window.slowRead = true;
+      return buffer;
+    };
+  });
+  await openSetup(page);
+  await importCsv(page, utf8('site\nOld site'), 'slow.csv');
+  await importCsv(page, utf8('site\nNew site'), 'quick.csv');
+  await expect(page.getByLabel('Sites', { exact: true })).toHaveValue('New site');
+  await expect.poll(() => page.evaluate(() => window.slowRead)).toBe(true);
+  await page.waitForTimeout(100);
+  await expect(page.getByLabel('Sites', { exact: true })).toHaveValue('New site');
+});
+
 test('hostile cell values stay plain text', async ({ page }) => {
   await openSetup(page);
   const evil = '<img src=x onerror=alert(1)>';
   await importCsv(page, utf8(`site,checklist,item\n"${evil}",,\n,"${evil}","${'y'.repeat(900)}"`));
+  // Reading the file takes a moment: Save before that would store the boxes as they were.
+  await expect(page.getByRole('status')).toContainText('Loaded from the file');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByRole('tab', { name: 'Crew' }).click();
   await expect(page.locator('#site option')).toHaveText([evil]);
