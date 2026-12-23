@@ -187,7 +187,7 @@ test('checklists saved before this version still open, without a signature', asy
   await page.locator('#list summary').click();
   await expect(page.locator('#list > li')).toContainText('Portes verrouillées');
   await expect(page.locator('#list .signed')).toHaveCount(0);
-  expect(await exportFile(page, 'Export CSV')).toMatch(/"yes","no","","no",""$/);
+  expect(await exportFile(page, 'Export CSV')).toMatch(/"yes","no","","no","","no",""$/);
 });
 
 test('signatures survive a backup, and only real pictures are kept', async ({ page }) => {
@@ -208,7 +208,9 @@ test('signatures survive a backup, and only real pictures are kept', async ({ pa
 test('the CSV says who signed, with initials safe for a spreadsheet', async ({ page }) => {
   await importRuns(page, [run('a', { signature: null, initials: '=A1' })]);
   const lines = (await exportFile(page, 'Export CSV')).split('\r\n');
-  expect(lines[0]).toBe('\ufefffinished,site,checklist,crew,item,done,photo,notes,signed,initials');
+  expect(lines[0]).toBe(
+    '\ufefffinished,site,checklist,crew,item,done,photo,notes,problem,item note,signed,initials',
+  );
   expect(lines[1]).toMatch(/"yes","'=A1"$/);
 });
 

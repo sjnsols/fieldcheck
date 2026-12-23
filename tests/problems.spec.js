@@ -133,7 +133,7 @@ test('checklists saved before this version still open, and say nothing about pro
   await page.locator('#list summary').click();
   await expect(page.locator('#list .results li')).toHaveCount(2);
   const csv = await exportFile(page, 'Export CSV');
-  expect(csv).toContain('"Portes verrouillées","yes","no","Rien à signaler","no",""');
+  expect(csv).toContain('"Portes verrouillées","yes","no","Rien à signaler","no","","no",""');
 });
 
 test('problems and notes survive a backup, and hostile ones stay text', async ({ page }) => {
@@ -157,8 +157,10 @@ test('problems and notes survive a backup, and hostile ones stay text', async ({
 test('the CSV adds problems and notes at the end, formulas neutralized', async ({ page }) => {
   await importRuns(page, [run('a', [{ text: 'Door', done: false, problem: true, note: '=1+1' }])]);
   const lines = (await exportFile(page, 'Export CSV')).split('\r\n');
-  expect(lines[0]).toBe('\ufefffinished,site,checklist,crew,item,done,photo,notes,problem,item note');
-  expect(lines[1]).toMatch(/"Door","no","no","","yes","'=1\+1"$/);
+  expect(lines[0]).toBe(
+    '\ufefffinished,site,checklist,crew,item,done,photo,notes,problem,item note,signed,initials',
+  );
+  expect(lines[1]).toMatch(/"Door","no","no","","yes","'=1\+1","no",""$/);
 });
 
 test('the problem list follows the filters and shows the newest first, five at a time', async ({ page }) => {
