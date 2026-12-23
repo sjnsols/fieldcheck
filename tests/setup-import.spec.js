@@ -160,6 +160,8 @@ test('hostile cell values stay plain text', async ({ page }) => {
   await openSetup(page);
   const evil = '<img src=x onerror=alert(1)>';
   await importCsv(page, utf8(`site,checklist,item\n"${evil}",,\n,"${evil}","${'y'.repeat(900)}"`));
+  // Reading the file takes a moment: Save before that would store the boxes as they were.
+  await expect(page.getByRole('status')).toContainText('Loaded from the file');
   await page.getByRole('button', { name: 'Save' }).click();
   await page.getByRole('tab', { name: 'Crew' }).click();
   await expect(page.locator('#site option')).toHaveText([evil]);
