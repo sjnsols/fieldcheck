@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.9.1 (2026-12-23)
+
+- Fixed: opening FieldCheck in the seconds when a new version was being published could show it with empty menus and buttons that did nothing. The page now waits and refreshes itself.
+- Fixed: a phone could, in the same seconds, save a mix of two versions for offline use. It now saves a version only when it has all of it, and otherwise keeps the one it had.
+- Stored data and the backup format are unchanged.
+
 ## 1.9.0 (2026-12-23)
 
 - Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item with its problem or note, photos, and the signature or initials.

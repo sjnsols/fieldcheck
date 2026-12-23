@@ -22,8 +22,9 @@ To try the app, run `npm run serve` and open http://localhost:8080.
 
 ## Rules
 
-- Keep it dependency-free at runtime and offline-first. The app makes no network calls and loads no outside code; the only outside script the CSP allows is Cloudflare Web Analytics on the demo site (page counts, no cookies).
+- Keep it dependency-free at runtime and offline-first. The app sends nothing, loads only its own files and no outside code; the only outside script the CSP allows is Cloudflare Web Analytics on the demo site (page counts, no cookies).
 - Every string the user sees exists in English and French.
 - Build DOM with `textContent` and elements, never with HTML strings from data.
-- Bump `CACHE` in `public/sw.js` on every release, and never break the backup format (`version: 1`) without a migration.
+- On every release, put the new version number in `package.json`, `public/index.html` (three places), `public/app.js`, `public/styles.css` and `public/sw.js`. The app compares them so it never runs a mix of two versions, and `tests/release.spec.js` fails if one is missed.
+- Never break the backup format (`version: 1`) without a migration.
 - `npm run check` must pass before a pull request.
