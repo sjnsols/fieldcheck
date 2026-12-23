@@ -1575,11 +1575,15 @@
       .join(t('csvAnd'));
   }
 
+  // Counts the files chosen: a slow one must not replace the result of a file chosen after it.
+  let imports = 0;
+
   $('csvFile').addEventListener('change', (e) => {
     const file = e.target.files[0];
     // Clear the picker now, so choosing the same file again always fires a change.
     e.target.value = '';
     if (!file) return;
+    const turn = ++imports;
     if (file.size > MAX_CSV_BYTES) {
       say(t('csvTooBig'), true);
       return;
@@ -1588,6 +1592,7 @@
       .arrayBuffer()
       .then(async (buffer) => {
         const rows = await readRows(buffer);
+        if (turn !== imports) return;
         if (rows.length > MAX_CSV_ROWS + 1) {
           say(t('csvTooBig'), true);
           return;
@@ -1611,7 +1616,9 @@
         renderPreview();
         say(t('csvLoaded').replace('{what}', loadedSummary(setup.sites.length, setup.lists.size)));
       })
-      .catch(() => say(t('csvUnreadable'), true));
+      .catch(() => {
+        if (turn === imports) say(t('csvUnreadable'), true);
+      });
   });
 
   // The sample follows the language on screen; French uses semicolons, as French-language Excel does.
