@@ -1,9 +1,14 @@
 # Changelog
 
-## 1.3.1 (2026-12-22)
+## 1.6.2 (2026-12-23)
 
 - Fixed: in an Excel file, a number that QuickBooks Online saves as a formula could be read as empty or 0. It is now read as the number.
 - Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
+
+## 1.6.1 (2026-12-23)
+
+- Fixed: after a release, people who already use FieldCheck kept seeing the previous version until their next visit. The page now refreshes itself when nothing has been touched, and otherwise offers a Refresh button, so a checklist in progress is never lost.
+- A link can open FieldCheck in a language (`?lang=fr`), so visitors coming from the French side of sjnsols.com land in French.
 
 ## 1.3.0 (2026-12-22)
 
