@@ -2,12 +2,67 @@
  * FieldCheck: offline checklists for field crews. MIT license.
  *
  * Everything stays on the device: settings in localStorage, completed
- * checklists (with resized photos) in IndexedDB. The app makes no network
- * calls. The Content-Security-Policy in index.html blocks outside code, except
- * the demo site's cookieless page counter (Cloudflare Web Analytics).
+ * checklists (with resized photos) in IndexedDB. The app sends
+ * nothing: it only loads its own files. The Content-Security-Policy in
+ * index.html blocks outside code, except the demo site's cookieless page
+ * counter (Cloudflare Web Analytics).
  */
 (function () {
   'use strict';
+
+  // The same in index.html, styles.css and sw.js. See CONTRIBUTING.md.
+  const RELEASE = 'fieldcheck-1.9.1';
+
+  /*
+   * While a release is being published, the page and this script can come from two versions, and the app
+   * would stop halfway. Fetch both again and refresh, a few times at most, instead of starting.
+   */
+  if (document.documentElement.dataset.release !== RELEASE) {
+    waitForRelease();
+    return;
+  }
+  try {
+    sessionStorage.removeItem('fieldcheck-refreshes');
+  } catch {
+    // No storage: nothing was counted.
+  }
+
+  function waitForRelease() {
+    const script = document.currentScript.src; // Read now: the page is about to be emptied.
+    const note = document.createElement('main');
+    note.setAttribute('role', 'status');
+    note.className = 'updating';
+    [
+      ['en', 'FieldCheck is being updated. If this page stays here, refresh it in a minute.'],
+      [
+        'fr',
+        'FieldCheck est en cours de mise à jour. Si cette page reste affichée, actualisez-la dans une minute.',
+      ],
+    ].forEach(([language, text]) => {
+      const line = document.createElement('p');
+      line.lang = language;
+      line.textContent = text;
+      note.append(line);
+    });
+    document.body.replaceChildren(note);
+
+    let refreshes;
+    try {
+      refreshes = Number(sessionStorage.getItem('fieldcheck-refreshes')) + 1;
+      sessionStorage.setItem('fieldcheck-refreshes', String(refreshes));
+    } catch {
+      return; // Refreshes can't be counted, so they could go on forever.
+    }
+    if (refreshes > 5) return;
+    setTimeout(
+      () => {
+        // "reload" replaces the older copies the browser may have kept.
+        const again = [location.href, script].map((file) => fetch(file, { cache: 'reload' }));
+        Promise.allSettled(again).then(() => location.reload());
+      },
+      (refreshes - 1) * 2000,
+    );
+  }
 
   const I18N = {
     en: {
