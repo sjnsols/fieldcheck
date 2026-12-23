@@ -244,6 +244,26 @@ test('an Excel file imports from the sheet that has the columns', async ({ page 
   await expect(page.getByRole('status')).toContainText('could not be read');
 });
 
+test('a number that QuickBooks Online saves as a formula is read, with or without a saved result', async ({
+  page,
+}) => {
+  await openSetup(page);
+  const cell = (text) => `<c t="inlineStr"><is><t>${text}</t></is></c>`;
+  const row = (site) => `<row>${site}${cell('Closing')}${cell('Lights off')}</row>`;
+  const book = zip({
+    'xl/workbook.xml': '<workbook><sheets><sheet name="S" id="r1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="r1" Target="s.xml"/></Relationships>',
+    'xl/s.xml': `<worksheet><sheetData>${[
+      `<row>${cell('Site')}${cell('Checklist')}${cell('Item')}</row>`,
+      row('<c><f>7101</f></c>'),
+      row('<c><f>=7102.50</f><v>0</v></c>'),
+      row('<c><f>SUM(A2:A3)</f><v>7103</v></c>'),
+    ].join('')}</sheetData></worksheet>`,
+  });
+  await importCsv(page, book, 'setup.xlsx');
+  await expect(page.getByLabel('Sites', { exact: true })).toHaveValue('7101\n7102.5\n7103');
+});
+
 test('the preview follows what is typed', async ({ page }) => {
   await openSetup(page);
   await page.getByLabel('Checklists', { exact: true }).fill('Closing\nLights off\n*Door photographed');

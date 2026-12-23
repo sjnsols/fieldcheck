@@ -2,11 +2,10 @@
 
 ## 1.9.0 (2026-12-23)
 
-- Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item, notes and photos.
+- Manager: each checklist has a "Print or save as PDF" link. It opens the browser's print dialog with a one-checklist report: site, name, start and finish times, how much was done, every item with its problem or note, photos, and the signature or initials.
 - The report is always dark text on white, in the language on screen, with page numbers where the browser supports them. The proposed file name gives the site, the checklist and the date.
 - Printing the example from the empty page adds a line that says it is one.
 - Stored data and the backup format are unchanged. The offline cache is renamed so installed copies update.
-- The offline cache is renamed so installed copies update.
 
 ## 1.8.0 (2026-12-23)
 

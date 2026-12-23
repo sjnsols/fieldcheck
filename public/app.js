@@ -72,6 +72,8 @@
       tabManager: 'Manager',
       tabSetup: 'Setup',
       offline: 'Offline: everything is saved on this device.',
+      updateText: 'A new version of FieldCheck is ready. Finish what you are doing, then refresh.',
+      updateNow: 'Refresh',
       crewTitle: 'Start a checklist',
       site: 'Site',
       checklist: 'Checklist',
@@ -222,6 +224,9 @@
       tabManager: 'Gestion',
       tabSetup: 'Réglages',
       offline: 'Hors ligne : tout est enregistré sur cet appareil.',
+      updateText:
+        'Une nouvelle version de FieldCheck est prête. Terminez ce que vous faites, puis actualisez.',
+      updateNow: 'Actualiser',
       crewTitle: 'Commencer une liste',
       site: 'Site',
       checklist: 'Liste',
@@ -349,7 +354,13 @@
     },
   };
 
-  let lang = store.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
+  // Links from sjnsols.com carry the visitor's language: each site keeps its own setting.
+  const asked = new URLSearchParams(location.search).get('lang');
+  if (asked === 'en' || asked === 'fr') store.set('lang', asked);
+  let lang =
+    asked === 'en' || asked === 'fr'
+      ? asked
+      : store.get('lang', (navigator.language || 'en').slice(0, 2) === 'fr' ? 'fr' : 'en');
   // The sample sites and checklists follow the language of the first visit.
   const defaults = DEFAULTS[lang] || DEFAULTS.en;
   const t = (key) => I18N[lang][key] || I18N.en[key] || key;
@@ -1764,6 +1775,23 @@
   selectTab(tabs[0], false);
   readSetupLink();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+    // The page opens from the offline copy, so after a release it shows the old version until the next
+    // visit. When the new version takes over: refresh if nothing has been touched, otherwise offer it.
+    let updating = Boolean(navigator.serviceWorker.controller);
+    let touched = location.hash !== '' || Boolean(offered);
+    ['pointerdown', 'keydown'].forEach((type) =>
+      addEventListener(type, () => (touched = true), { once: true, capture: true }),
+    );
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!updating) {
+        updating = true; // First visit: the app has just been saved for offline use.
+      } else if (touched || offered) {
+        $('update').hidden = false;
+      } else {
+        location.reload();
+      }
+    });
+    $('updateNow').addEventListener('click', () => location.reload());
     navigator.serviceWorker.register('sw.js').catch(() => {
       // Offline mode is a bonus; the app still works online without it.
     });
