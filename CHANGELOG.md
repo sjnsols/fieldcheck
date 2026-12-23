@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.7.0 (2026-12-23)
+
+- Crew: every item has a Note and a Problem button. A problem needs a few words or a photo before the checklist can be submitted.
+- Manager: problems from every checklist shown come first, newest at the top, with their note, photo, site and name. In each checklist, the items with a problem come first too.
+- The CSV has two more columns at the end, `problem` and `item note`; the columns before them keep their place. Backups keep both, still in format version 1.
+- Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the problems and notes, so update every phone.
+- The offline cache is renamed so installed copies update.
+
 ## 1.6.2 (2026-12-23)
 
 - Fixed: in an Excel file, a number that QuickBooks Online saves as a formula could be read as empty or 0. It is now read as the number.

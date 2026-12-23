@@ -104,6 +104,11 @@
         <label><span data-i18n="to">To</span><input type="date" id="fTo"></label>
       </div>
       <div id="stats" class="stats"></div>
+      <div id="problemsCard" class="flagged" hidden>
+        <h2 data-i18n="problemsTitle">Problems to look at</h2>
+        <ul id="problems" class="problems"></ul>
+        <button type="button" class="link" id="allProblems" hidden></button>
+      </div>
       <div class="row start">
         <button type="button" class="ghost" id="csv" data-i18n="exportCsv">Export CSV</button>
         <button type="button" class="ghost" id="json" data-i18n="exportJson">Export backup</button>
@@ -111,6 +116,7 @@
       </div>
       <p class="muted small" data-i18n="exportHelp">CSV opens in Excel. A backup keeps the photos and moves checklists to another device.</p>
     </div>
+    <h2 id="listTitle" class="list-title" data-i18n="listTitle">All checklists</h2>
     <ul id="list" class="list"></ul>
   </section>
 
@@ -159,7 +165,12 @@
 <template id="itemTpl">
   <li class="item">
     <label class="check"><input type="checkbox"><span><span class="txt"></span> <span class="need-tag" hidden>(<span data-i18n="photoRequired">photo required</span>)</span></span></label>
-    <label class="photo ghost"><span data-i18n="photo">Photo</span><input type="file" class="vh" accept="image/*" capture="environment"></label>
+    <div class="acts">
+      <label class="photo act"><span data-i18n="photo">Photo</span><input type="file" class="vh" accept="image/*" capture="environment"></label>
+      <button type="button" class="act note" aria-expanded="false" data-i18n="note">Note</button>
+      <button type="button" class="act problem" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4h13l-3 4.5 3 4.5H5"/></svg><span data-i18n="problem">Problem</span></button>
+    </div>
+    <label class="remark" hidden><span><span class="ask" data-i18n="note">Note</span><span class="vh item-name"></span></span><textarea rows="2" maxlength="2000"></textarea></label>
   </li>
 </template>
 <script src="app.js"></script>
