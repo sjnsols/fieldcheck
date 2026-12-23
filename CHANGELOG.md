@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.1 (2026-12-23)
+
+- Fixed: after a release, people who already use FieldCheck kept seeing the previous version until their next visit. The page now refreshes itself when nothing has been touched, and otherwise offers a Refresh button, so a checklist in progress is never lost.
+- A link can open FieldCheck in a language (`?lang=fr`), so visitors coming from the French side of sjnsols.com land in French.
+
 ## 1.3.0 (2026-12-22)
 
 - A first visit explains the app: what it does, a working example (tick an item on the phone, the manager's record follows) and the three steps. People who already use it don't see it; "How it works" in the footer brings it back.
