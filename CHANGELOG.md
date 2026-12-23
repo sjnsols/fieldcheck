@@ -13,6 +13,7 @@
 - Signing is optional. Put `*` in front of a checklist's name in Setup (or in the spreadsheet) to require it. A checklist whose name already started with `*` now asks for a signature.
 - Manager: the signature or initials show with each checklist. The CSV has two more columns at the end, `signed` and `initials`; backups keep the signature, still in format version 1.
 - Checklists saved by earlier versions open as before. An older version that imports a new backup ignores the signatures, so update every phone.
+- Fixed: importing a second spreadsheet while the first was still being read could show the first one's result.
 - The offline cache is renamed so installed copies update.
 
 ## 1.7.0 (2026-12-23)
